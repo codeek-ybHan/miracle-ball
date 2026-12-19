@@ -2,6 +2,7 @@ import * as particleManager from './particleManager.js';
 import * as camera from './camera.js';
 import * as viewport from './viewport.js';
 import { centerX, tubeHalfWidthAt } from './map.js';
+import * as xmas from './christmasDecor.js';
 import {
   COURSE_WIDTH,
   COURSE_HEIGHT,
@@ -19,6 +20,8 @@ import {
 } from './config.js';
 
 let ctx = null;
+
+const isXmas = () => COLORS.style === 'christmas';
 
 export function initRenderer(canvas) {
   ctx = canvas.getContext('2d');
@@ -63,9 +66,50 @@ function drawPeg(body) {
     r *= 1 + (PEG_BOUNCE_SCALE - 1) * t * t;
   }
 
+  if (isXmas()) return drawOrnament(x, y, r, xmas.ornamentColor(x, y), elapsed < PEG_BOUNCE_MS);
+
   ctx.beginPath();
   ctx.arc(x, y, r, 0, Math.PI * 2);
   ctx.fillStyle = COLORS.peg;
+  ctx.fill();
+}
+
+// A glass Christmas bauble: colored ball, a soft shine, and a little metal
+// cap on top. Used for pegs and (bigger, with a gold band) for bumpers.
+function drawOrnament(x, y, r, color, lit, band = false) {
+  if (lit) {
+    ctx.beginPath();
+    ctx.arc(x, y, r * 1.6, 0, Math.PI * 2);
+    ctx.fillStyle = color;
+    ctx.globalAlpha = 0.25;
+    ctx.fill();
+    ctx.globalAlpha = 1;
+  }
+  ctx.fillStyle = '#c9cdd6';
+  ctx.fillRect(x - r * 0.28, y - r - r * 0.3, r * 0.56, r * 0.38);
+
+  ctx.beginPath();
+  ctx.arc(x, y, r, 0, Math.PI * 2);
+  ctx.fillStyle = color;
+  ctx.fill();
+
+  if (band) {
+    ctx.save();
+    ctx.clip();
+    ctx.fillStyle = COLORS.bumperRing;
+    ctx.fillRect(x - r, y - r * 0.16, r * 2, r * 0.32);
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
+    for (let i = -2; i <= 2; i++) {
+      ctx.beginPath();
+      ctx.arc(x + i * r * 0.4, y, r * 0.07, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  ctx.beginPath();
+  ctx.arc(x - r * 0.35, y - r * 0.35, r * 0.28, 0, Math.PI * 2);
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.55)';
   ctx.fill();
 }
 
@@ -73,6 +117,8 @@ function drawBumper(body) {
   const { x, y } = body.position;
   const r = body.circleRadius;
   const lit = body.plugin && performance.now() < body.plugin.flashUntil;
+
+  if (isXmas()) return drawOrnament(x, y, r, lit ? '#ff5a70' : COLORS.bumper, lit, true);
 
   ctx.beginPath();
   ctx.arc(x, y, r, 0, Math.PI * 2);
@@ -149,6 +195,22 @@ function drawBouncePad(body) {
   ctx.closePath();
   ctx.fillStyle = lit ? COLORS.bouncePadFlash : COLORS.bouncePad;
   ctx.fill();
+  if (isXmas() && !lit) {
+    // Candy-cane stripes across the mat.
+    ctx.save();
+    ctx.clip();
+    ctx.fillStyle = '#ffffff';
+    for (let sx = leftX - 40; sx < rightX + 40; sx += 22) {
+      ctx.beginPath();
+      ctx.moveTo(sx, bottomY + 40);
+      ctx.lineTo(sx + 9, bottomY + 40);
+      ctx.lineTo(sx + 9 + 60, topY - 40);
+      ctx.lineTo(sx + 60, topY - 40);
+      ctx.closePath();
+      ctx.fill();
+    }
+    ctx.restore();
+  }
   ctx.lineWidth = 2;
   ctx.strokeStyle = COLORS.bouncePadEdge;
   ctx.stroke();
@@ -164,13 +226,35 @@ function drawBouncePad(body) {
   });
 }
 
+// Christmas walls: outline every wall first, then fill them all on top, so
+// the overlapping tube segments merge into one smooth band with a single
+// continuous snowy edge instead of showing a white seam at every joint.
+function drawXmasWalls(walls) {
+  ctx.lineWidth = 5;
+  ctx.lineJoin = 'round';
+  ctx.strokeStyle = COLORS.wallEdge;
+  walls.forEach((body) => {
+    pathVertices(body);
+    ctx.stroke();
+  });
+  ctx.fillStyle = COLORS.wall;
+  walls.forEach((body) => {
+    pathVertices(body);
+    ctx.fill();
+  });
+  ctx.lineJoin = 'miter';
+}
+
+const SPECIAL_LABELS = new Set(['spinner', 'windmillGate', 'bumper', 'peg', 'bouncePad', 'chimney', 'sledRamp']);
+
 function drawBodies(bodies) {
+  if (isXmas()) drawXmasWalls(bodies.filter((b) => !SPECIAL_LABELS.has(b.label)));
   bodies.forEach((body) => {
     if (body.label === 'spinner' || body.label === 'windmillGate') return;
     if (body.label === 'bumper') return drawBumper(body);
     if (body.label === 'peg') return drawPeg(body);
     if (body.label === 'bouncePad') return drawBouncePad(body);
-    drawWall(body);
+    if (!isXmas()) drawWall(body);
   });
 }
 
@@ -185,6 +269,22 @@ function drawMagnets(magnets, repelling) {
     ctx.globalAlpha = 0.35;
     ctx.stroke();
     ctx.globalAlpha = 1;
+
+    if (isXmas()) {
+      // A tree-topper star; spins briefly while it's pushing marbles away.
+      const spin = repelling ? performance.now() / 120 : 0;
+      ctx.globalAlpha = 0.3;
+      xmas.drawStar(ctx, magnet.x, magnet.y, 30, 13, -Math.PI / 2 + spin);
+      ctx.fillStyle = repelling ? COLORS.magnetRepel : COLORS.magnet;
+      ctx.fill();
+      ctx.globalAlpha = 1;
+      xmas.drawStar(ctx, magnet.x, magnet.y, 19, 8, -Math.PI / 2 + spin);
+      ctx.fill();
+      ctx.lineWidth = 1.5;
+      ctx.strokeStyle = COLORS.magnetCore;
+      ctx.stroke();
+      return;
+    }
 
     ctx.beginPath();
     ctx.arc(magnet.x, magnet.y, 14, 0, Math.PI * 2);
@@ -227,6 +327,13 @@ function drawWindVortices(vortices, bursting) {
     }
     ctx.globalAlpha = 1;
 
+    if (isXmas()) {
+      ctx.strokeStyle = COLORS.windVortexCore;
+      ctx.lineWidth = 2.5;
+      xmas.drawSnowflake(ctx, vortex.x, vortex.y, 14, rotation);
+      return;
+    }
+
     ctx.beginPath();
     ctx.arc(vortex.x, vortex.y, 9, 0, Math.PI * 2);
     ctx.fillStyle = color;
@@ -238,6 +345,26 @@ function drawWindVortices(vortices, bursting) {
   });
 }
 
+// White diagonal stripes, clipped to the current path and fixed to the
+// body's own frame so they turn with it instead of sliding along it.
+function drawCandyStripes(body) {
+  ctx.save();
+  ctx.clip();
+  ctx.translate(body.position.x, body.position.y);
+  ctx.rotate(body.angle);
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.92)';
+  for (let sx = -300; sx < 300; sx += 26) {
+    ctx.beginPath();
+    ctx.moveTo(sx, 40);
+    ctx.lineTo(sx + 11, 40);
+    ctx.lineTo(sx + 11 + 40, -40);
+    ctx.lineTo(sx + 40, -40);
+    ctx.closePath();
+    ctx.fill();
+  }
+  ctx.restore();
+}
+
 function drawSpinners(spinners) {
   spinners.forEach((s) => {
     const parts = s.body.parts.length > 1 ? s.body.parts.slice(1) : [s.body];
@@ -245,6 +372,7 @@ function drawSpinners(spinners) {
       pathVertices(part);
       ctx.fillStyle = s.color;
       ctx.fill();
+      if (isXmas()) drawCandyStripes(s.body);
       ctx.lineWidth = 2;
       ctx.strokeStyle = s.color === COLORS.windmill ? COLORS.windmillEdge : COLORS.spinnerEdge;
       ctx.stroke();
@@ -280,7 +408,8 @@ function drawSlowZones(slowZones, dynamicZoom) {
     ctx.lineWidth = 3;
     ctx.strokeStyle = '#05060f';
     ctx.fillStyle = zone.disabled ? 'rgba(255, 255, 255, 0.35)' : COLORS.windVortex;
-    const label = zone.disabled ? '슬로우 구간 (무력화)' : '슬로우 구간';
+    const zoneName = isXmas() ? '눈보라 구간' : '슬로우 구간';
+    const label = zone.disabled ? `${zoneName} (무력화)` : zoneName;
     ctx.strokeText(label, 0, 0);
     ctx.fillText(label, 0, 0);
     ctx.restore();
@@ -290,6 +419,20 @@ function drawSlowZones(slowZones, dynamicZoom) {
 function drawGoalLine() {
   const cx = centerX(GOAL_Y);
   const halfWidth = tubeHalfWidthAt(GOAL_Y);
+  if (isXmas()) {
+    // Candy-cane finish line: white base with red dashes on top.
+    ctx.lineWidth = 6;
+    ctx.strokeStyle = '#ffffff';
+    ctx.beginPath();
+    ctx.moveTo(cx - halfWidth, GOAL_Y);
+    ctx.lineTo(cx + halfWidth, GOAL_Y);
+    ctx.stroke();
+    ctx.strokeStyle = '#e8344a';
+    ctx.setLineDash([12, 12]);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    return;
+  }
   ctx.strokeStyle = COLORS.goalLine;
   ctx.lineWidth = 3;
   ctx.setLineDash([10, 8]);
@@ -298,6 +441,25 @@ function drawGoalLine() {
   ctx.lineTo(cx + halfWidth, GOAL_Y);
   ctx.stroke();
   ctx.setLineDash([]);
+}
+
+// Ribbon cross + bow on a square marble, turning a plain block into a
+// little wrapped present. The square's sides are axis-aligned in the
+// body's own frame (Matter builds its 4-gon that way), so rotating by
+// body.angle lines the ribbon up with the box.
+function drawGiftRibbon(pos, angle, radius) {
+  const half = radius / Math.SQRT2;
+  ctx.save();
+  ctx.translate(pos.x, pos.y);
+  ctx.rotate(angle);
+  ctx.fillStyle = '#fff4c2';
+  ctx.fillRect(-half, -1.2, half * 2, 2.4);
+  ctx.fillRect(-1.2, -half, 2.4, half * 2);
+  ctx.beginPath();
+  ctx.ellipse(-2.2, -half, 2.4, 1.5, -0.5, 0, Math.PI * 2);
+  ctx.ellipse(2.2, -half, 2.4, 1.5, 0.5, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
 }
 
 function drawMarbles(marbles, dynamicZoom, slowedSet) {
@@ -325,6 +487,7 @@ function drawMarbles(marbles, dynamicZoom, slowedSet) {
     ctx.lineWidth = 1.5;
     ctx.strokeStyle = `hsl(${m.hue}, 70%, 30%)`;
     ctx.stroke();
+    if (isXmas() && !m.body.circleRadius) drawGiftRibbon(pos, m.body.angle, radius);
 
     // Marks exactly which marble(s) the slow zone is touching right now
     // (only ever the live top 2, and only while they're actually inside
@@ -365,14 +528,31 @@ export function render(race) {
   ctx.translate(-cam.x, -cam.y);
 
   drawCourseBackground();
+  const xmasOn = isXmas();
+  const view = xmasOn ? visibleWorldRange(cam) : null;
+  if (xmasOn) xmas.drawBackdrop(ctx, view);
   drawSlowZones(race.slowZones, cam.dynamicZoom);
   drawMagnets(race.magnets, race.isMagnetRepelling());
   drawWindVortices(race.windVortices, race.isWindVortexBursting());
   drawBodies(race.walls);
+  if (xmasOn) {
+    xmas.drawStringLights(ctx, view);
+    xmas.drawChimneys(ctx, race.decor.chimneys ?? []);
+    xmas.drawSledRamps(ctx, race.decor.sledRamps ?? []);
+  }
   drawSpinners(race.spinners);
   drawGoalLine();
   drawMarbles(race.marbles, cam.dynamicZoom, race.currentlySlowed);
   particleManager.draw(ctx);
 
   ctx.restore();
+
+  if (xmasOn) xmas.drawSnowfall(ctx, viewport.getWidth(), viewport.getHeight());
+}
+
+function visibleWorldRange(cam) {
+  return {
+    top: cam.y - viewport.getAnchorY() / cam.zoom,
+    bottom: cam.y + (viewport.getHeight() - viewport.getAnchorY()) / cam.zoom,
+  };
 }

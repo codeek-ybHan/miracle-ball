@@ -70,6 +70,11 @@ export class Race {
     this.vortexClock = 0;
     this.funnels = course.funnels;
     this.gates = course.gates;
+    // Stretches where marbles shouldn't bounce (christmas chimney + sled
+    // ramps) — same restitution-off treatment as funnels/gates, without
+    // their speed brake.
+    this.quietZones = course.quietZones ?? [];
+    this.decor = course.decor ?? {};
     this.currentlySlowed = new Set();
     this.windmillGate = this.walls.find((b) => b.label === 'windmillGate');
     physics.addBodies(this.walls);
@@ -540,7 +545,8 @@ export class Race {
     const y = marble.body.position.y;
     const inFunnel = this.funnels.some((f) => Math.abs(y - f.y) <= FUNNEL_ZONE_MARGIN);
     const inGate = this.gates.some((g) => Math.abs(y - g.y) <= GATE_ZONE_MARGIN);
-    return inFunnel || inGate;
+    const inQuiet = this.quietZones.some((z) => y >= z.yStart && y <= z.yEnd);
+    return inFunnel || inGate || inQuiet;
   }
 
   // See config.js's FUNNEL_SPEED_CAP_MARGIN — a deliberately tighter check

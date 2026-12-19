@@ -156,8 +156,8 @@ body {
   background: #5ee0ff;
 }
 
-.theme-btn[data-theme='neon'] .theme-swatch {
-  background: #ff00c8;
+.theme-btn[data-theme='christmas'] .theme-swatch {
+  background: linear-gradient(135deg, #e8344a 50%, #2fbf6b 50%);
 }
 
 .theme-btn[data-theme='pastel'] .theme-swatch {
@@ -384,4 +384,35 @@ canvas#game-canvas.dimmed {
   margin-top: 12px;
   padding: 10px;
   font-size: 14px;
+}
+
+/* 크리스마스 theme chrome — body[data-theme] is set by ui.js's
+   setSelectedTheme. Only touches colors; layout stays identical. */
+body[data-theme='christmas'] #title {
+  color: #fff4dc;
+  text-shadow: 0 0 12px rgba(255, 211, 92, 0.55), 2px 2px 0 #c41e3a;
+}
+
+body[data-theme='christmas'] #title::after {
+  content: ' 🎄';
+}
+
+body[data-theme='christmas'] #rank-panel {
+  background: rgba(10, 40, 30, 0.6);
+  border-color: rgba(232, 52, 74, 0.55);
+}
+
+body[data-theme='christmas'] #rank-panel h3 {
+  color: #ffd35c;
+}
+
+body[data-theme='christmas'] #final-overlay {
+  background: rgba(10, 34, 28, 0.94);
+  border: 2px solid #c41e3a;
+  box-shadow: 0 0 60px rgba(0, 0, 0, 0.55), 0 0 30px rgba(255, 211, 92, 0.2);
+}
+
+body[data-theme='christmas'] #restart-btn {
+  background: #c41e3a;
+  color: #fff4dc;
 }

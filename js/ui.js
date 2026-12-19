@@ -102,6 +102,9 @@ export function setSelectedTheme(themeId) {
   themeButtons.forEach((btn) => {
     btn.classList.toggle('selected', btn.dataset.theme === themeId);
   });
+  document.body.dataset.theme = themeId;
+  const finalTitle = finalOverlay.querySelector('h2');
+  finalTitle.textContent = themeId === 'christmas' ? '🎁 최종 순위' : '🏁 최종 순위';
 }
 
 export function bindStartButton(handler) {
