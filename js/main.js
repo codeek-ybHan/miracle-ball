@@ -13,7 +13,9 @@ ui.initUI();
 // Restored before the very first setup preview renders below, so that
 // preview (and everything else) already reflects whichever theme was
 // picked last time instead of flashing the default first.
-const savedThemeId = localStorage.getItem('miracleball-theme');
+// 'neon' was renamed to 'christmas' (same course) — carry old saves over.
+const storedThemeId = localStorage.getItem('miracleball-theme');
+const savedThemeId = storedThemeId === 'neon' ? 'christmas' : storedThemeId;
 const initialThemeId = config.THEME_LIST.some((t) => t.id === savedThemeId) ? savedThemeId : 'dark';
 config.applyTheme(initialThemeId);
 ui.setSelectedTheme(initialThemeId);

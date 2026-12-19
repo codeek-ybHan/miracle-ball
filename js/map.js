@@ -422,7 +422,7 @@ function windmillSideLedges(y, doorLength, bodies) {
 }
 
 export function createCourse(themeId = 'dark') {
-  if (themeId === 'neon') return createNeonCourse();
+  if (themeId === 'christmas') return createChristmasCourse();
   if (themeId === 'pastel') return createPastelCourse();
   return createDarkCourse();
 }
@@ -716,7 +716,7 @@ function createDarkCourse() {
   };
 }
 
-// 네온 사이버's course — a faster, more mechanical/chaotic gauntlet: short
+// 크리스마스's course (formerly 네온 사이버 — same layout, reskinned) — a faster, more mechanical/chaotic gauntlet: short
 // intro peg field, wind-vortex+bounce-pad combo front-loaded right after
 // the funnel, a doubled bumper arena followed by a full spinner gauntlet
 // (twice — the second gauntlet now follows an open stretch instead of its
@@ -732,7 +732,7 @@ function createDarkCourse() {
 // three themes on purpose (see that file's comment) — every intermediate Y
 // below is annotated with its derived value so the arithmetic chain to
 // that target is easy to re-verify.
-function createNeonCourse() {
+function createChristmasCourse() {
   const bodies = [];
   const spinners = [];
   const slowZones = [];
@@ -893,9 +893,9 @@ function createNeonCourse() {
 // planks at 0.18 rad vs dark's 0.22), gate +
 // magnet for variety, but no wind-vortex/bounce-pad combo, no windmill
 // trapdoor, and no spinner gauntlet — the mechanical/fast obstacles all
-// live in the neon course instead, keeping this one's identity as "many
+// live in the christmas course instead, keeping this one's identity as "many
 // gentle bounces, nothing sharp or narrow". Same gap-reuse discipline as
-// createNeonCourse(); see that function's comment for the rationale.
+// createChristmasCourse(); see that function's comment for the rationale.
 function createPastelCourse() {
   const bodies = [];
   const spinners = [];
@@ -913,7 +913,7 @@ function createPastelCourse() {
 
   // 2. Funnel — slightly gentler innerGap (24 vs dark's 20, MORE generous).
   // Reuses pegField->funnel gap (120). Angle steepened to 0.28 — a touch
-  // gentler than dark/neon's 0.30 to keep pastel's softer identity, but
+  // gentler than dark/christmas's 0.30 to keep pastel's softer identity, but
   // still enough of a pull that marbles don't just crawl to center (see
   // dark's bottleneck funnel comment for why the old 0.15 was too shallow).
   const funnelYUnscaled = 535 + 120; // 655

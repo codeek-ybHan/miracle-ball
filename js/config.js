@@ -330,32 +330,37 @@ const THEMES = {
     spark: '#ffe066',
     text: '#f4f6ff',
   },
-  neon: {
-    background: '#040007',
-    courseBg: '#0d0221',
-    wall: '#3a1c71',
-    wallEdge: '#d726ff',
-    peg: '#00f0ff',
-    spinner: '#ff00c8',
-    spinnerEdge: '#ff8ae8',
-    windmill: '#00ffa2',
-    windmillEdge: '#9dffde',
-    bumper: '#ff003c',
-    bumperRing: '#ff7a9e',
-    bumperFlash: '#ffffff',
-    bouncePad: '#faff00',
-    bouncePadEdge: '#fbffb0',
+  // 크리스마스 — the second course, reskinned (same layout/physics as before).
+  // `style` isn't a color: renderer.js reads it to switch on the festive
+  // skins (ornament pegs, candy-cane spinners, gift-box marbles, snowfall,
+  // string lights along the tube). Every other theme leaves it undefined.
+  christmas: {
+    style: 'christmas',
+    background: '#050f14',
+    courseBg: '#0a2233',
+    wall: '#1d5a3c',
+    wallEdge: '#f2fbff',
+    peg: '#e8344a',
+    spinner: '#e8344a',
+    spinnerEdge: '#ffffff',
+    windmill: '#2f9e5b',
+    windmillEdge: '#eafff2',
+    bumper: '#d81f3c',
+    bumperRing: '#ffd35c',
+    bumperFlash: '#fff6d6',
+    bouncePad: '#d81f3c',
+    bouncePadEdge: '#ffd35c',
     bouncePadFlash: '#ffffff',
-    magnet: '#8f00ff',
-    magnetCore: '#e2b8ff',
-    magnetRepel: '#ff2079',
-    slowZone: 'rgba(0, 240, 255, 0.1)',
-    windVortex: '#00e5ff',
-    windVortexCore: '#e0ffff',
+    magnet: '#ffd35c',
+    magnetCore: '#fff8dc',
+    magnetRepel: '#ff5a5a',
+    slowZone: 'rgba(200, 235, 255, 0.1)',
+    windVortex: '#bfe9ff',
+    windVortexCore: '#ffffff',
     windVortexBurst: '#ffffff',
-    goalLine: '#00e5ff',
-    spark: '#faff00',
-    text: '#f5f5ff',
+    goalLine: '#ffd35c',
+    spark: '#ffffff',
+    text: '#f4fbff',
   },
   pastel: {
     background: '#140d26',
@@ -388,13 +393,16 @@ const THEMES = {
 
 export const THEME_LIST = [
   { id: 'dark', label: '다크 스페이스' },
-  { id: 'neon', label: '네온 사이버' },
+  { id: 'christmas', label: '크리스마스' },
   { id: 'pastel', label: '파스텔 캔디' },
 ];
 
 export const COLORS = { ...THEMES.dark };
 
 export function applyTheme(themeId) {
+  // Reset `style` first — only some palettes define it, so assigning a
+  // palette without one would otherwise leave the previous theme's skin on.
+  COLORS.style = undefined;
   Object.assign(COLORS, THEMES[themeId] ?? THEMES.dark);
 }
 
@@ -405,7 +413,7 @@ export function applyTheme(themeId) {
 // concave/star shape — see physics.js's comment for why.
 export const THEME_SHAPES = {
   dark: 'circle',
-  neon: 'square',
+  christmas: 'square', // drawn as little gift boxes
   pastel: 'hexagon',
 };
 
