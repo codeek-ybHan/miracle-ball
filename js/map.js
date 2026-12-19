@@ -837,11 +837,17 @@ function createChristmasCourse() {
   // 1. Short intro peg field (4 rows vs dark's 7)
   pegField(150 * S, 55 * S, 4, 5, bodies); // last row unscaled = 150+3*55=315
 
-  // 2. Funnel — reuses tested pegField->funnel gap (120). Angle steepened
-  // to 0.30 (see dark's bottleneck funnel comment for why the old 0.15 was
-  // too shallow to pull a marble to center at any reasonable speed).
+  // 2. Funnel — reuses tested pegField->funnel gap (120). Steeper (0.5 rad)
+  // and wider at the throat (34px) than dark's 0.30/20: this theme's square
+  // marbles barely move on a 0.3 rad plank (they tumble corner over corner
+  // instead of sliding, see SLED_RAMP_LIP_SLOPE), so the pack sat on it for
+  // 8s+; steepening alone then jammed them in the 20px throat, where two
+  // squares wedge against each other. Measured with 30 marbles, the time
+  // for everyone to clear the funnel dropped from ~22s to ~9s. At 0.5 the
+  // planks' raised outer ends (~530) still clear the last peg row (441 +
+  // peg radius) by over 70px.
   const funnelY = 315 + 120; // 435
-  funnelPair(funnelY * S, 0.3, 20, bodies, 0, funnels);
+  funnelPair(funnelY * S, 0.5, 34, bodies, 0, funnels);
 
   // 3. Wind vortex + bounce pad, front-loaded. No exact dark pairing for
   // "funnel->vortex" exists, so this uses the funnel->bumperArena gap (200)
