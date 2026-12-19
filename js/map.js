@@ -421,6 +421,96 @@ function windmillSideLedges(y, doorLength, bodies) {
   });
 }
 
+// ── Christmas-only obstacles ────────────────────────────────────────────
+
+// Chimney funnel: an ordinary funnelPair whose tips feed straight into a
+// short vertical brick chute. The chute's inner faces line up with the
+// funnel tips' centre line, so the plank's end sits on top of the brick wall
+// with no step or pocket at the joint. Walls are frictionless: with only
+// horizontal support available, marbles can't arch across the chute and
+// jam. Returns zones race.js uses to keep marbles from pinballing inside it
+// (restitution off) and to make them drop through at a slow, steady pace.
+const CHIMNEY_INNER_WIDTH = 42; // a bit over 2.5 marble diameters
+const CHIMNEY_WALL_WIDTH = 18;
+const CHIMNEY_LENGTH = 150;
+const CHIMNEY_MAX_SPEED = 6; // same as FUNNEL_MAX_SPEED
+
+function chimneyFunnel(y, angle, bodies, funnels) {
+  const tipY = funnelPair(y, angle, CHIMNEY_INNER_WIDTH, bodies, 0, funnels);
+  const cx = centerX(y);
+  const innerHalf = CHIMNEY_INNER_WIDTH / 2;
+  const bottomY = tipY + CHIMNEY_LENGTH;
+  [-1, 1].forEach((side) => {
+    bodies.push(
+      physics.createRectBody(
+        cx + side * (innerHalf + CHIMNEY_WALL_WIDTH / 2),
+        tipY + CHIMNEY_LENGTH / 2,
+        CHIMNEY_WALL_WIDTH,
+        CHIMNEY_LENGTH,
+        { isStatic: true, label: 'chimney', friction: 0, frictionStatic: 0 }
+      )
+    );
+  });
+  return {
+    decor: { x: cx, topY: tipY, bottomY, innerHalf, wallWidth: CHIMNEY_WALL_WIDTH },
+    quietZone: { yStart: y - 40, yEnd: bottomY + 20 },
+    speedZone: { yStart: tipY - 10, yEnd: bottomY + 10, maxSpeed: CHIMNEY_MAX_SPEED },
+  };
+}
+
+// Sled ramp: a curved ice slope from one tube wall to just past the
+// centreline, steep at the wall and nearly flat at the far end, so marbles
+// pick up speed and leave the lip flying sideways. The top surface is concave
+// (it keeps getting flatter), so each segment's overlap tucks under the next
+// one instead of leaving a bump. The lip still slopes down clearly, so
+// nothing can come to rest on it, and it's frictionless ice.
+const SLED_RAMP_THICKNESS = 16;
+const SLED_RAMP_SEGMENTS = 12;
+const SLED_RAMP_DROP = 260; // px from the wall end down to the lip
+// The lip still slopes down ~24deg. Square marbles (this theme's shape)
+// barely move on anything under ~0.4 rad in Matter, however frictionless:
+// they tumble corner over corner instead of sliding. A near-flat lip (tried
+// 5deg first) left them crawling at walking pace and piling up there.
+const SLED_RAMP_LIP_SLOPE = 0.45;
+const SLED_RAMP_PAST_CENTER = 40;
+
+function sledRamp(topY, side, bodies) {
+  const startX = centerX(topY) + side * tubeHalfWidthAt(topY);
+  const endY = topY + SLED_RAMP_DROP;
+  const endX = centerX(endY) - side * SLED_RAMP_PAST_CENTER;
+  const width = endX - startX; // signed
+  const lipDrop = Math.abs(width) * SLED_RAMP_LIP_SLOPE;
+  const curveDrop = SLED_RAMP_DROP - lipDrop;
+  const points = [];
+  for (let i = 0; i <= SLED_RAMP_SEGMENTS; i++) {
+    const t = i / SLED_RAMP_SEGMENTS;
+    // 1-(1-t)^2: steepest at the wall, flat by the lip; plus a straight
+    // lipDrop term so the lip never actually goes flat.
+    points.push({ x: startX + width * t, y: topY + curveDrop * (1 - (1 - t) ** 2) + lipDrop * t });
+  }
+  for (let i = 0; i < points.length - 1; i++) {
+    const a = points[i];
+    const b = points[i + 1];
+    const dx = b.x - a.x;
+    const dy = b.y - a.y;
+    bodies.push(
+      physics.createRectBody((a.x + b.x) / 2, (a.y + b.y) / 2, Math.hypot(dx, dy) + SLED_RAMP_THICKNESS, SLED_RAMP_THICKNESS, {
+        isStatic: true,
+        label: 'sledRamp',
+        angle: Math.atan2(dy, dx),
+        friction: 0,
+        frictionStatic: 0,
+      })
+    );
+  }
+  return {
+    decor: { points, thickness: SLED_RAMP_THICKNESS, side },
+    // Restitution off while on the ramps, so a marble landing on the ice
+    // slides down it like a sled instead of bouncing back off.
+    quietZone: { yStart: topY - 30, yEnd: endY + 30 },
+  };
+}
+
 export function createCourse(themeId = 'dark') {
   if (themeId === 'christmas') return createChristmasCourse();
   if (themeId === 'pastel') return createPastelCourse();
@@ -801,6 +891,18 @@ function createChristmasCourse() {
   const bumperC3 = bumperC2 + 120 * S; // 3793
   const bumperC4 = bumperC3 + 120 * S; // 3961
 
+  // 6b. Chimney funnel — fills the empty stretch between the two spinner
+  // gauntlets. Reuses the spinner->bumperArena gap (200*S) as its entry, so
+  // the planks' raised outer ends (~3390) stay clear of the last spinner's
+  // sweep (~3350). Steeper than the other funnels (0.5 vs 0.3 rad): square
+  // marbles barely move on a 0.3 rad plank and the queue there took several
+  // seconds to drain. The chimney's exit (~3670) leaves well over 300px
+  // before gauntlet #2's first spinner sweep starts (~4015).
+  const chimney = chimneyFunnel(gauntlet1LastY + 200 * S, 0.5, bodies, funnels); // 3457
+  const chimneys = [chimney.decor];
+  const quietZones = [chimney.quietZone];
+  const speedZones = [chimney.speedZone];
+
   // 7. Spinner gauntlet #2
   const spinner2Y = bumperC4 + 160 * S; // 4185
   [
@@ -834,6 +936,16 @@ function createChristmasCourse() {
   // longer eats up) is exactly whatever's needed so the hazard cluster
   // lands the final funnel on the required 5428*S.
   const gateY = gauntlet2LastY + 2126.2; // 6703.2
+
+  // 8b. Sled run — two ice ramps in the breather stretch: left wall down to
+  // just past centre, then right wall back, with a 130px drop between the
+  // first lip and the top of the second ramp for the jump. The second ramp's
+  // lip (~6277) leaves over 400px before the gate row.
+  const sledTopY = slalomY + 330 * S + 220 * S; // 5627
+  const sledA = sledRamp(sledTopY, -1, bodies);
+  const sledB = sledRamp(sledTopY + SLED_RAMP_DROP + 130, 1, bodies);
+  const sledRamps = [sledA.decor, sledB.decor];
+  quietZones.push(sledA.quietZone, sledB.quietZone);
 
   // 9. Gate row
   gateRow(gateY, bodies, gates);
@@ -885,7 +997,18 @@ function createChristmasCourse() {
 
   bodies.push(...spinners.map((s) => s.body));
 
-  return { bodies, spinners, slowZones, magnets, windVortices, funnels, gates };
+  return {
+    bodies,
+    spinners,
+    slowZones,
+    magnets,
+    windVortices,
+    funnels,
+    gates,
+    quietZones,
+    speedZones,
+    decor: { chimneys, sledRamps },
+  };
 }
 
 // 파스텔 캔디's course — a softer, bouncier candy course: one peg field (8

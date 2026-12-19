@@ -245,7 +245,7 @@ function drawXmasWalls(walls) {
   ctx.lineJoin = 'miter';
 }
 
-const SPECIAL_LABELS = new Set(['spinner', 'windmillGate', 'bumper', 'peg', 'bouncePad']);
+const SPECIAL_LABELS = new Set(['spinner', 'windmillGate', 'bumper', 'peg', 'bouncePad', 'chimney', 'sledRamp']);
 
 function drawBodies(bodies) {
   if (isXmas()) drawXmasWalls(bodies.filter((b) => !SPECIAL_LABELS.has(b.label)));
@@ -535,7 +535,11 @@ export function render(race) {
   drawMagnets(race.magnets, race.isMagnetRepelling());
   drawWindVortices(race.windVortices, race.isWindVortexBursting());
   drawBodies(race.walls);
-  if (xmasOn) xmas.drawStringLights(ctx, view);
+  if (xmasOn) {
+    xmas.drawStringLights(ctx, view);
+    xmas.drawChimneys(ctx, race.decor.chimneys ?? []);
+    xmas.drawSledRamps(ctx, race.decor.sledRamps ?? []);
+  }
   drawSpinners(race.spinners);
   drawGoalLine();
   drawMarbles(race.marbles, cam.dynamicZoom, race.currentlySlowed);

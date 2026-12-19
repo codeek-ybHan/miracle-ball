@@ -146,3 +146,117 @@ const ORNAMENT_COLORS = ['#e8344a', '#ffd35c', '#d9e4ee', '#3fa7ff', '#2fbf6b'];
 export function ornamentColor(x, y) {
   return ORNAMENT_COLORS[Math.floor(hash(x * 0.37 + y * 0.11) * ORNAMENT_COLORS.length)];
 }
+
+// Brick chimney: two brick columns with a snow-capped rim on top, and a warm
+// fireplace glow where marbles drop out the bottom.
+export function drawChimneys(ctx, chimneys) {
+  const flicker = 0.75 + 0.25 * Math.sin(performance.now() / 90) * Math.sin(performance.now() / 37);
+  chimneys.forEach((c) => {
+    const height = c.bottomY - c.topY;
+
+    // Fireplace glow at the exit.
+    const glow = ctx.createRadialGradient(c.x, c.bottomY, 4, c.x, c.bottomY, 70);
+    glow.addColorStop(0, `rgba(255, 170, 60, ${0.55 * flicker})`);
+    glow.addColorStop(1, 'rgba(255, 120, 40, 0)');
+    ctx.fillStyle = glow;
+    ctx.fillRect(c.x - 70, c.bottomY - 70, 140, 140);
+
+    // Dark flue between the two walls.
+    ctx.fillStyle = 'rgba(20, 8, 6, 0.65)';
+    ctx.fillRect(c.x - c.innerHalf, c.topY, c.innerHalf * 2, height);
+
+    [-1, 1].forEach((side) => {
+      const left = side < 0 ? c.x - c.innerHalf - c.wallWidth : c.x + c.innerHalf;
+      ctx.fillStyle = '#9c3b2a';
+      ctx.fillRect(left, c.topY, c.wallWidth, height);
+      // Mortar: horizontal courses with staggered vertical joints.
+      ctx.strokeStyle = 'rgba(235, 215, 200, 0.55)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      const course = 10;
+      for (let y = c.topY + course, row = 0; y < c.bottomY; y += course, row++) {
+        ctx.moveTo(left, y);
+        ctx.lineTo(left + c.wallWidth, y);
+      }
+      for (let y = c.topY, row = 0; y < c.bottomY; y += course, row++) {
+        const jx = left + (row % 2 === 0 ? c.wallWidth * 0.5 : c.wallWidth * 0.15);
+        ctx.moveTo(jx, y);
+        ctx.lineTo(jx, Math.min(y + course, c.bottomY));
+      }
+      ctx.stroke();
+      ctx.strokeStyle = '#5e1f15';
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(left, c.topY, c.wallWidth, height);
+    });
+
+    // Snow piled on the rim.
+    ctx.fillStyle = '#f4fbff';
+    [-1, 1].forEach((side) => {
+      const mid = c.x + side * (c.innerHalf + c.wallWidth / 2);
+      ctx.beginPath();
+      ctx.ellipse(mid, c.topY + 1, c.wallWidth / 2 + 4, 6, 0, Math.PI, 0);
+      ctx.fill();
+    });
+  });
+}
+
+// Icy sled ramp: a snow-white slope with a pale-blue ice sheen and two
+// sled-runner grooves along it, plus a small sled at the top of each ramp.
+export function drawSledRamps(ctx, ramps) {
+  ramps.forEach((r) => {
+    const trace = () => {
+      ctx.beginPath();
+      r.points.forEach((p, i) => (i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y)));
+    };
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    trace();
+    ctx.strokeStyle = '#7fb8d8';
+    ctx.lineWidth = r.thickness + 4;
+    ctx.stroke();
+    trace();
+    ctx.strokeStyle = '#eaf7ff';
+    ctx.lineWidth = r.thickness;
+    ctx.stroke();
+    // Runner grooves, just under the top surface.
+    ctx.save();
+    ctx.translate(0, -2);
+    trace();
+    ctx.strokeStyle = 'rgba(120, 175, 210, 0.8)';
+    ctx.lineWidth = 1.2;
+    ctx.setLineDash([14, 6]);
+    ctx.stroke();
+    ctx.restore();
+    ctx.setLineDash([]);
+    ctx.lineCap = 'butt';
+    ctx.lineJoin = 'miter';
+
+    // A little red sled riding the steep top of the slope.
+    const a = r.points[2];
+    const b = r.points[3];
+    drawSled(ctx, (a.x + b.x) / 2, (a.y + b.y) / 2, Math.atan2(b.y - a.y, b.x - a.x), r.thickness);
+  });
+}
+
+// Drawn in the slope's own frame: local +x points downhill along the ramp,
+// local -y is "up" off its surface.
+function drawSled(ctx, x, y, slopeAngle, rampThickness) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(slopeAngle);
+  if (Math.cos(slopeAngle) < 0) ctx.scale(1, -1); // keep it upright on a right-to-left ramp
+  ctx.translate(0, -rampThickness / 2 - 9);
+  ctx.strokeStyle = '#ffd35c';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(-16, 8);
+  ctx.lineTo(14, 8);
+  ctx.quadraticCurveTo(22, 8, 20, 0);
+  ctx.stroke();
+  ctx.fillStyle = '#d81f3c';
+  ctx.fillRect(-14, -2, 26, 7);
+  ctx.fillStyle = '#ffd35c';
+  ctx.fillRect(-12, 5, 2, 3);
+  ctx.fillRect(8, 5, 2, 3);
+  ctx.restore();
+}
