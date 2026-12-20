@@ -854,22 +854,27 @@ function createChristmasCourse() {
   // as a generous conservative stand-in — no solid geometry near the
   // vortex/pad besides the pad's own rectangle, so this is low-risk
   // regardless.
-  const vortexY = (funnelY + 200) * S; // 889
+  // VORTEX_SHIFT adds open space between the funnel's exit (~689) and the
+  // vortex, whose pull reaches 180px: without it marbles were grabbed the
+  // moment they left the funnel. Everything below moves down with it; the
+  // breather before the gate row absorbs the difference.
+  const VORTEX_SHIFT = 150;
+  const vortexY = (funnelY + 200) * S + VORTEX_SHIFT; // 1039
   const vortexX = centerX(vortexY);
   windVortices.push({ x: vortexX, y: vortexY });
-  const bouncePadY = vortexY + 500; // 1389 (raw, matches dark's convention)
+  const bouncePadY = vortexY + 500; // 1539 (raw, matches dark's convention)
   bouncePad(bouncePadY, bodies, vortexX);
-  const slowZoneStart = bouncePadY + 220; // 1609 (raw)
+  const slowZoneStart = bouncePadY + 220; // 1759 (raw)
   // Length shortened from 210*S to 120*S, matching dark's first slow zone
   // (see that comment for why the old length stalled a leader too long).
-  const slowZoneEnd = slowZoneStart + 120 * S; // 1777
+  const slowZoneEnd = slowZoneStart + 120 * S; // 1927
   slowZones.push({ yStart: slowZoneStart, yEnd: slowZoneEnd });
 
   // 4. Doubled bumper arena #1 (two arena-1-style triples back to back)
-  const bumperA1 = slowZoneEnd + 200 * S; // 2057
-  const bumperA2 = bumperA1 + 120 * S; // 2225
-  const bumperA3 = bumperA2 + 120 * S; // 2393
-  const bumperA4 = bumperA3 + 120 * S; // 2561
+  const bumperA1 = slowZoneEnd + 200 * S; // 2207
+  const bumperA2 = bumperA1 + 120 * S; // 2375
+  const bumperA3 = bumperA2 + 120 * S; // 2543
+  const bumperA4 = bumperA3 + 120 * S; // 2711
   bumper(bumperA1, -0.52, bodies);
   bumper(bumperA1, 0.52, bodies);
   bumper(bumperA2, 0, bodies);
@@ -878,7 +883,7 @@ function createChristmasCourse() {
   bumper(bumperA4, 0, bodies);
 
   // 5. Spinner gauntlet #1
-  const spinner1Y = bumperA4 + 160 * S; // 2785
+  const spinner1Y = bumperA4 + 160 * S; // 2935
   [
     { y: spinner1Y, offsetRatio: -0.22, speed: SPINNER_SPEED },
     { y: spinner1Y + 140 * S, offsetRatio: 0.22, speed: -SPINNER_SPEED },
@@ -887,15 +892,15 @@ function createChristmasCourse() {
     const length = fittedSpinnerLength(y, SPINNER_LENGTH, offsetRatio);
     spinners.push(new Spinner(centerX(y) + offsetRatio * tubeHalfWidthAt(y), y, length, 14, speed, COLORS.spinner));
   });
-  const gauntlet1LastY = spinner1Y + 280 * S; // 3177
+  const gauntlet1LastY = spinner1Y + 280 * S; // 3327
 
   // 6. (Doubled bumper arena #2 removed — arena #1 stays. bumperC1..C4 are
   // kept as pure Y markers so spinner gauntlet #2 below stays at exactly
   // the same position.)
-  const bumperC1 = gauntlet1LastY + 200 * S; // 3457
-  const bumperC2 = bumperC1 + 120 * S; // 3625
-  const bumperC3 = bumperC2 + 120 * S; // 3793
-  const bumperC4 = bumperC3 + 120 * S; // 3961
+  const bumperC1 = gauntlet1LastY + 200 * S; // 3607
+  const bumperC2 = bumperC1 + 120 * S; // 3775
+  const bumperC3 = bumperC2 + 120 * S; // 3943
+  const bumperC4 = bumperC3 + 120 * S; // 4111
 
   // 6b. Chimney funnel — fills the empty stretch between the two spinner
   // gauntlets. Reuses the spinner->bumperArena gap (200*S) as its entry, so
@@ -904,30 +909,35 @@ function createChristmasCourse() {
   // marbles barely move on a 0.3 rad plank and the queue there took several
   // seconds to drain. The chimney's exit (~3670) leaves well over 300px
   // before gauntlet #2's first spinner sweep starts (~4015).
-  const chimney = chimneyFunnel(gauntlet1LastY + 200 * S, 0.5, bodies, funnels); // 3457
+  const chimney = chimneyFunnel(gauntlet1LastY + 200 * S, 0.5, bodies, funnels); // 3607
   const chimneys = [chimney.decor];
   const quietZones = [chimney.quietZone];
   const speedZones = [chimney.speedZone];
 
-  // 6c. Rotating star — right under the chimney exit, at the course's
-  // midpoint, a little right of centre so marbles dropping out of the
-  // chimney (x≈511) land on its right-hand points and get flung. Radius
-  // 130, with 150px of open space above (from the chimney exit, 3684) and
-  // ~175px below (to gauntlet #2's first spinner sweep, ~4270) — STAR_SHIFT
-  // below pushes everything from gauntlet #2 down through the sled run to
-  // make that room. Only slightly off-centre (0.08) at this size, leaving
-  // ~58px to the right wall and ~93px to the left. The notches between
-  // points are concave, but a marble sitting in one gets turned under and
-  // dropped within a rotation.
+  // 6c. Rotating star — right under the chimney exit (x≈439), at the
+  // course's midpoint, centred in the tube so marbles dropping out of the
+  // chimney land on its upper points and get flung. Radius 130, with 150px
+  // of open space above (from the chimney exit, ~3834) and ~175px below
+  // (to gauntlet #2's first spinner sweep, ~4420) — STAR_SHIFT below
+  // pushes everything from gauntlet #2 down through the sled run to make
+  // that room. Centred, it keeps ~45px from either wall at its closest.
+  // The notches between points are concave, but a marble sitting in one
+  // gets turned under and dropped within a rotation.
   const STAR_RADIUS = 130;
-  const starY = 3684 + 150 + STAR_RADIUS; // 3964
+  const starY = chimney.decor.bottomY + 150 + STAR_RADIUS; // 4114
   spinners.push(
-    new StarSpinner(centerX(starY) + 0.08 * tubeHalfWidthAt(starY), starY, STAR_RADIUS, 0.9, COLORS.magnet)
+    new StarSpinner(centerX(starY), starY, STAR_RADIUS, 0.9, COLORS.magnet)
   );
+  // Gentler hits: a marble falling from the chimney at full speed into the
+  // notch between two points could get pushed through the seam between the
+  // star's pieces (Matter resolves each convex piece on its own). Capping
+  // speed around the star keeps hits soft; race.js's rescueFromStars is the
+  // backstop for any that still get in.
+  speedZones.push({ yStart: starY - STAR_RADIUS - 60, yEnd: starY + STAR_RADIUS + 20, maxSpeed: 7 });
   const STAR_SHIFT = 189;
 
   // 7. Spinner gauntlet #2
-  const spinner2Y = bumperC4 + 160 * S + STAR_SHIFT; // 4374
+  const spinner2Y = bumperC4 + 160 * S + STAR_SHIFT; // 4524
   [
     { y: spinner2Y, offsetRatio: -0.22, speed: SPINNER_SPEED },
     { y: spinner2Y + 140 * S, offsetRatio: 0.22, speed: -SPINNER_SPEED },
@@ -936,7 +946,7 @@ function createChristmasCourse() {
     const length = fittedSpinnerLength(y, SPINNER_LENGTH, offsetRatio);
     spinners.push(new Spinner(centerX(y) + offsetRatio * tubeHalfWidthAt(y), y, length, 14, speed, COLORS.spinner));
   });
-  const gauntlet2LastY = spinner2Y + 280 * S; // 4766
+  const gauntlet2LastY = spinner2Y + 280 * S; // 4916
 
   // 7b. Zigzag slalom — 4 planks, reusing dark's exact angle (0.22) and
   // 110*S internal spacing (both already tested there). Placed right at the
@@ -945,7 +955,7 @@ function createChristmasCourse() {
   // 1300px of genuinely obstacle-free track clear after it. Only the first
   // plank keeps the old outward tilt (see slalomPlank's comment) — the rest
   // tilt inward so marbles weave toward the center.
-  const slalomY = gauntlet2LastY + 200 * S; // 5046
+  const slalomY = gauntlet2LastY + 200 * S; // 5196
   slalomPlank(slalomY, 0.22, 1, bodies, true);
   slalomPlank(slalomY + 110 * S, 0.22, -1, bodies);
   slalomPlank(slalomY + 220 * S, 0.22, 1, bodies);
@@ -958,16 +968,17 @@ function createChristmasCourse() {
   // above); length (2000.2 + the 126 the shortened slow zone above no
   // longer eats up) is exactly whatever's needed so the hazard cluster
   // lands the final funnel on the required 5428*S.
-  // Fixed rather than derived from gauntlet2LastY: STAR_SHIFT ate into this
-  // breather, and the windmill door's removal freed space further down, so
-  // the gate row and magnet moved down by 120 instead of 189.
-  const gateY = 6823.2;
+  // Fixed rather than derived from gauntlet2LastY: STAR_SHIFT and
+  // VORTEX_SHIFT (339 together) ate into this breather, and the windmill
+  // door's removal freed space further down, so the gate row and magnet
+  // moved down by 200 instead.
+  const gateY = 6903.2;
 
   // 8b. Sled run — two ice ramps in the breather stretch: left wall down to
   // just past centre, then right wall back, with a 130px drop between the
   // first lip and the top of the second ramp for the jump. The second ramp's
-  // lip (~6466) leaves ~350px before the gate row.
-  const sledTopY = slalomY + 330 * S + 220 * S; // 5816
+  // lip (~6616) leaves ~290px before the gate row.
+  const sledTopY = slalomY + 330 * S + 220 * S; // 5966
   const sledA = sledRamp(sledTopY, -1, bodies);
   const sledB = sledRamp(sledTopY + SLED_RAMP_DROP + 130, 1, bodies);
   const sledRamps = [sledA.decor, sledB.decor];
@@ -977,7 +988,7 @@ function createChristmasCourse() {
   gateRow(gateY, bodies, gates);
 
   // 10. Magnet — reuses gate->magnet gap (164)
-  const magnetY = gateY + 164 * S; // 7052.8
+  const magnetY = gateY + 164 * S; // 7132.8
   magnets.push({ x: centerX(magnetY), y: magnetY });
 
   // 11. (Windmill trapdoor removed.)

@@ -259,6 +259,7 @@ export class Race {
     this.applySlowZones(this.getUnfinishedRanking().slice(0, 2));
     this.clampSpeeds();
     this.rescueEscaped();
+    this.rescueFromStars();
     this.marbles.forEach((m) => m.snapshot());
     physics.step(dt);
   }
@@ -288,6 +289,33 @@ export class Race {
       const safeY = Number.isFinite(y) ? y : this.introEndY + 50;
       physics.setBodyPosition(m.body, { x: map.centerX(safeY), y: safeY });
       physics.setBodyVelocity(m.body, { x: 0, y: 0 });
+    });
+  }
+
+  // Backstop for the rotating star (map.js's christmas course): a compound
+  // body of convex pieces, so a marble hitting a notch hard can end up past
+  // a seam with its centre inside the star, where nothing pushes it back out.
+  // Move any such marble straight out along the line from the star's centre
+  // to just beyond the outer radius, and send it off outward gently.
+  rescueFromStars() {
+    this.spinners.forEach((s) => {
+      if (!s.star) return;
+      const centre = s.body.position;
+      const pieces = s.body.parts.slice(1);
+      this.marbles.forEach((m) => {
+        if (m.finished) return;
+        const p = m.body.position;
+        if (Math.hypot(p.x - centre.x, p.y - centre.y) > s.star.outerRadius) return;
+        if (physics.bodiesAtPoint(pieces, p).length === 0) return;
+        let dx = p.x - centre.x;
+        let dy = p.y - centre.y;
+        const len = Math.hypot(dx, dy) || 1;
+        dx /= len;
+        dy /= len;
+        const out = s.star.outerRadius + MARBLE_RADIUS + 4;
+        physics.setBodyPosition(m.body, { x: centre.x + dx * out, y: centre.y + dy * out });
+        physics.setBodyVelocity(m.body, { x: dx * 2, y: dy * 2 });
+      });
     });
   }
 

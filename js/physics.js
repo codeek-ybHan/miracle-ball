@@ -67,6 +67,11 @@ export function setBodyAngle(body, angle, updateVelocity = false) {
   Matter.Body.setAngle(body, angle, updateVelocity);
 }
 
+// Which of `bodies` contain `point` (e.g. a marble's centre inside a solid).
+export function bodiesAtPoint(bodies, point) {
+  return Matter.Query.point(bodies, point);
+}
+
 export function setBodyVelocity(body, velocity) {
   Matter.Body.setVelocity(body, velocity);
 }
