@@ -876,24 +876,32 @@ function createChristmasCourse() {
   const slowZoneEnd = slowZoneStart + 120 * S; // 1927
   slowZones.push({ yStart: slowZoneStart, yEnd: slowZoneEnd });
 
-  // 4. Doubled bumper arena #1 (two arena-1-style triples back to back)
+  // 4. Doubled bumper arena #1 (two arena-1-style triples back to back).
+  // Bumper and spinner offsets below (this section and both spinner
+  // gauntlets) were placed where marbles actually travel: measured in
+  // headless races, one obstacle at a time top-down, each moved to the
+  // position that made the most marbles touch it. The old symmetric layout
+  // (bumpers at ±0.52/0, spinners alternating ±0.22) let 22% of marbles
+  // miss every bumper — the pack runs down the right side through the
+  // first rows, then drifts left — now 2%. Every bumper keeps >=30px to the
+  // wall face and paired bumpers leave a ~95px gap between them.
   const bumperA1 = slowZoneEnd + 200 * S; // 2207
   const bumperA2 = bumperA1 + 120 * S; // 2375
   const bumperA3 = bumperA2 + 120 * S; // 2543
   const bumperA4 = bumperA3 + 120 * S; // 2711
-  bumper(bumperA1, -0.52, bodies);
-  bumper(bumperA1, 0.52, bodies);
-  bumper(bumperA2, 0, bodies);
-  bumper(bumperA3, -0.52, bodies);
-  bumper(bumperA3, 0.52, bodies);
-  bumper(bumperA4, 0, bodies);
+  bumper(bumperA1, -0.2, bodies);
+  bumper(bumperA1, 0.5, bodies);
+  bumper(bumperA2, 0.5, bodies);
+  bumper(bumperA3, -0.5, bodies);
+  bumper(bumperA3, 0.1, bodies);
+  bumper(bumperA4, -0.6, bodies);
 
   // 5. Spinner gauntlet #1
   const spinner1Y = bumperA4 + 160 * S; // 2935
   [
-    { y: spinner1Y, offsetRatio: -0.22, speed: SPINNER_SPEED },
-    { y: spinner1Y + 140 * S, offsetRatio: 0.22, speed: -SPINNER_SPEED },
-    { y: spinner1Y + 280 * S, offsetRatio: -0.22, speed: SPINNER_SPEED },
+    { y: spinner1Y, offsetRatio: -0.3, speed: SPINNER_SPEED },
+    { y: spinner1Y + 140 * S, offsetRatio: 0.1, speed: -SPINNER_SPEED },
+    { y: spinner1Y + 280 * S, offsetRatio: -0.3, speed: SPINNER_SPEED },
   ].forEach(({ y, offsetRatio, speed }) => {
     const length = fittedSpinnerLength(y, SPINNER_LENGTH, offsetRatio);
     spinners.push(new Spinner(centerX(y) + offsetRatio * tubeHalfWidthAt(y), y, length, 14, speed, COLORS.spinner));
@@ -945,9 +953,9 @@ function createChristmasCourse() {
   // 7. Spinner gauntlet #2
   const spinner2Y = bumperC4 + 160 * S + STAR_SHIFT; // 4524
   [
-    { y: spinner2Y, offsetRatio: -0.22, speed: SPINNER_SPEED },
-    { y: spinner2Y + 140 * S, offsetRatio: 0.22, speed: -SPINNER_SPEED },
-    { y: spinner2Y + 280 * S, offsetRatio: -0.22, speed: SPINNER_SPEED },
+    { y: spinner2Y, offsetRatio: 0, speed: SPINNER_SPEED },
+    { y: spinner2Y + 140 * S, offsetRatio: 0.1, speed: -SPINNER_SPEED },
+    { y: spinner2Y + 280 * S, offsetRatio: 0, speed: SPINNER_SPEED },
   ].forEach(({ y, offsetRatio, speed }) => {
     const length = fittedSpinnerLength(y, SPINNER_LENGTH, offsetRatio);
     spinners.push(new Spinner(centerX(y) + offsetRatio * tubeHalfWidthAt(y), y, length, 14, speed, COLORS.spinner));
