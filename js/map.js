@@ -1,5 +1,5 @@
 import * as physics from './physics.js';
-import { Spinner } from './entities/spinner.js';
+import { Spinner, StarSpinner } from './entities/spinner.js';
 import {
   COURSE_WIDTH,
   COURSE_HEIGHT,
@@ -909,6 +909,18 @@ function createChristmasCourse() {
   const quietZones = [chimney.quietZone];
   const speedZones = [chimney.speedZone];
 
+  // 6c. Rotating star — right under the chimney exit, at the course's
+  // midpoint, a little right of centre so marbles dropping out of the
+  // chimney (x≈511) land on its right-hand points and get flung. Radius 85:
+  // ~80px below the chimney exit (3684), ~70px clear of the right wall and
+  // ~75px above gauntlet #2's first spinner sweep (~4015). The notches
+  // between points are concave, but a marble sitting in one gets turned
+  // under and dropped within a rotation.
+  const starY = 3850;
+  spinners.push(
+    new StarSpinner(centerX(starY) + 0.25 * tubeHalfWidthAt(starY), starY, 85, 0.9, COLORS.magnet)
+  );
+
   // 7. Spinner gauntlet #2
   const spinner2Y = bumperC4 + 160 * S; // 4185
   [
@@ -960,28 +972,9 @@ function createChristmasCourse() {
   const magnetY = gateY + 164 * S; // 6932.8
   magnets.push({ x: centerX(magnetY), y: magnetY });
 
-  // 11. Windmill trapdoor — reuses magnet->windmill gap (186). Identical
-  // construction/behavior to dark — nothing about the windmill itself
-  // changes per theme.
+  // 11. (Windmill trapdoor removed.) windmillY is kept as a pure Y marker
+  // so the final funnel below stays exactly on 5428*S.
   const windmillY = magnetY + 186 * S; // 7193.2
-  const windmillPivot = { x: centerX(windmillY), y: windmillY };
-  const windmillBody = physics.createRectBody(
-    windmillPivot.x,
-    windmillPivot.y,
-    fittedSpinnerLength(windmillY, WINDMILL_LENGTH, 0),
-    16,
-    {
-      isStatic: true,
-      label: 'windmillGate',
-      density: WINDMILL_GATE_DENSITY,
-      frictionAir: WINDMILL_GATE_FRICTION_AIR,
-      restitution: WINDMILL_GATE_RESTITUTION,
-    }
-  );
-  windmillBody.plugin = { activated: false, pivot: windmillPivot };
-  bodies.push(windmillBody);
-  windmillSideLedges(windmillY, fittedSpinnerLength(windmillY, WINDMILL_LENGTH, 0), bodies);
-  spinners.push({ body: windmillBody, color: COLORS.windmill, update() {} });
 
   // 12. (Short outro peg field removed — plain open stretch straight into
   // the final funnel instead.)

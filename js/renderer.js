@@ -365,8 +365,43 @@ function drawCandyStripes(body) {
   ctx.restore();
 }
 
+// Rotating star (christmas): drawn as one gold star outline matching the
+// compound body's pieces, instead of the pieces one by one.
+function drawStarSpinner(s) {
+  const { x, y } = s.body.position;
+  const rotation = -Math.PI / 2 + s.body.angle;
+  const { outerRadius, innerRadius } = s.star;
+  ctx.save();
+  ctx.shadowColor = 'rgba(255, 211, 92, 0.7)';
+  ctx.shadowBlur = 22;
+  xmas.drawStar(ctx, x, y, outerRadius, innerRadius, rotation);
+  ctx.fillStyle = s.color;
+  ctx.fill();
+  ctx.restore();
+  ctx.lineWidth = 3;
+  ctx.lineJoin = 'round';
+  ctx.strokeStyle = '#fff6d0';
+  ctx.stroke();
+  ctx.lineJoin = 'miter';
+  // Inner facets: a line from the centre to each point, for a bit of depth.
+  ctx.strokeStyle = 'rgba(190, 130, 20, 0.55)';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  for (let i = 0; i < 5; i++) {
+    const a = rotation + (i * 2 * Math.PI) / 5;
+    ctx.moveTo(x, y);
+    ctx.lineTo(x + Math.cos(a) * outerRadius * 0.92, y + Math.sin(a) * outerRadius * 0.92);
+  }
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.arc(x, y, 6, 0, Math.PI * 2);
+  ctx.fillStyle = '#fff6d0';
+  ctx.fill();
+}
+
 function drawSpinners(spinners) {
   spinners.forEach((s) => {
+    if (s.star) return drawStarSpinner(s);
     const parts = s.body.parts.length > 1 ? s.body.parts.slice(1) : [s.body];
     parts.forEach((part) => {
       pathVertices(part);

@@ -99,3 +99,57 @@ export class Windmill4 {
     physics.setBodyAngle(this.body, this.angle);
   }
 }
+
+// A rotating five-pointed star (크리스마스 course). Matter can't take a
+// concave shape directly without poly-decomp, so it's a compound body of
+// convex pieces: a pentagon core plus one triangle per point, all sharing
+// edges, so the collision shape is exactly the star that gets drawn. Every
+// part carries the 'spinner' label too, since collision events report the
+// part that was hit, not the compound parent.
+export const STAR_INNER_RATIO = 0.42;
+
+export class StarSpinner {
+  constructor(x, y, outerRadius, speed, color) {
+    this.star = { outerRadius, innerRadius: outerRadius * STAR_INNER_RATIO };
+    this.speed = speed;
+    this.color = color;
+    this.pushMarbles = true;
+    this.angle = Math.random() * Math.PI * 2;
+
+    const inner = [];
+    const tips = [];
+    for (let i = 0; i < 5; i++) {
+      const tipAngle = -Math.PI / 2 + (i * 2 * Math.PI) / 5;
+      tips.push({ x: x + Math.cos(tipAngle) * outerRadius, y: y + Math.sin(tipAngle) * outerRadius });
+      const valleyAngle = tipAngle + Math.PI / 5;
+      inner.push({ x: x + Math.cos(valleyAngle) * this.star.innerRadius, y: y + Math.sin(valleyAngle) * this.star.innerRadius });
+    }
+    // A convex piece placed at its own centroid, given absolute points.
+    const piece = (points) => {
+      const cx = points.reduce((sum, p) => sum + p.x, 0) / points.length;
+      const cy = points.reduce((sum, p) => sum + p.y, 0) / points.length;
+      return Matter.Body.create({
+        position: { x: cx, y: cy },
+        vertices: points.map((p) => ({ x: p.x - cx, y: p.y - cy })),
+        isStatic: true,
+        label: 'spinner',
+      });
+    };
+    const parts = [piece(inner)];
+    for (let i = 0; i < 5; i++) {
+      // Tip i sits between valley i-1 and valley i.
+      parts.push(piece([inner[(i + 4) % 5], tips[i], inner[i]]));
+    }
+    this.body = Matter.Body.create({ parts, isStatic: true, label: 'spinner' });
+    // By symmetry the compound's centre of mass is the star's centre; pin it
+    // there exactly so it turns in place.
+    Matter.Body.setPosition(this.body, { x, y });
+    this.pivot = { x, y };
+    physics.setBodyAngle(this.body, this.angle);
+  }
+
+  update(deltaMs) {
+    this.angle += this.speed * (deltaMs / 1000);
+    physics.setBodyAngle(this.body, this.angle, this.pushMarbles);
+  }
+}
