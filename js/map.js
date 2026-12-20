@@ -912,16 +912,17 @@ function createChristmasCourse() {
   // 6c. Rotating star — right under the chimney exit, at the course's
   // midpoint, a little right of centre so marbles dropping out of the
   // chimney (x≈511) land on its right-hand points and get flung. Radius
-  // 110, with ~150px of open space above (from the chimney exit, 3684) and
-  // below (to gauntlet #2's first spinner sweep) — STAR_SHIFT below pushes
-  // everything from gauntlet #2 down through the sled run to make that
-  // room. ~65px clear of the right wall. The notches between points are
-  // concave, but a marble sitting in one gets turned under and dropped
-  // within a rotation.
-  const STAR_RADIUS = 110;
-  const starY = 3684 + 150 + STAR_RADIUS; // 3944
+  // 130, with 150px of open space above (from the chimney exit, 3684) and
+  // ~175px below (to gauntlet #2's first spinner sweep, ~4270) — STAR_SHIFT
+  // below pushes everything from gauntlet #2 down through the sled run to
+  // make that room. Only slightly off-centre (0.08) at this size, leaving
+  // ~58px to the right wall and ~93px to the left. The notches between
+  // points are concave, but a marble sitting in one gets turned under and
+  // dropped within a rotation.
+  const STAR_RADIUS = 130;
+  const starY = 3684 + 150 + STAR_RADIUS; // 3964
   spinners.push(
-    new StarSpinner(centerX(starY) + 0.15 * tubeHalfWidthAt(starY), starY, STAR_RADIUS, 0.9, COLORS.magnet)
+    new StarSpinner(centerX(starY) + 0.08 * tubeHalfWidthAt(starY), starY, STAR_RADIUS, 0.9, COLORS.magnet)
   );
   const STAR_SHIFT = 189;
 

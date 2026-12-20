@@ -46,10 +46,10 @@ export const WAVE_PERIOD = 1000 * S; // px per full left-right cycle
 
 export const GRAVITY_Y = 0.9;
 // Per-theme override of GRAVITY_Y, for courses that should run calmer.
-// 크리스마스 falls ~11% slower: marbles were reaching top speed too quickly
+// 크리스마스 falls ~14% slower: marbles were reaching top speed too quickly
 // there. MARBLE_MAX_SPEED and every other cap stay the same.
 export const THEME_GRAVITY = {
-  christmas: 0.8,
+  christmas: 0.77,
 };
 
 export function getThemeGravity(themeId) {
