@@ -860,16 +860,16 @@ function createChristmasCourse() {
   // breather before the gate row absorbs the difference.
   const VORTEX_SHIFT = 150;
   const vortexY = (funnelY + 200) * S + VORTEX_SHIFT; // 1039
-  const vortexX = centerX(vortexY);
+  // Both the vortex and the bounce pad under it (which is centred on
+  // vortexX) sit 120px right of the tube's centre here: centred on the
+  // tube, the pad 500px further down ended up half buried in the left wall
+  // (the tube's centre drifts right in between). At +120 the pad clears
+  // that wall by ~34px, ~93% of marbles land on it, and the vortex stays
+  // ~100px from the right wall.
+  const vortexX = centerX(vortexY) + 120;
   windVortices.push({ x: vortexX, y: vortexY });
   const bouncePadY = vortexY + 500; // 1539 (raw, matches dark's convention)
-  // Centred on the tube at its own height, not under the vortex: 500px
-  // down, the winding tube's centre has drifted ~170px right of the
-  // vortex's x, so placing it at vortexX buried it in the left wall. The
-  // tube is narrow here, so it spans almost the whole width (45px margin,
-  // leaving ~33px between each end and the wall face — over two marble
-  // widths) to still catch the pack coming down along the left side.
-  bouncePad(bouncePadY, bodies, centerX(bouncePadY), 45);
+  bouncePad(bouncePadY, bodies, vortexX);
   const slowZoneStart = bouncePadY + 220; // 1759 (raw)
   // Length shortened from 210*S to 120*S, matching dark's first slow zone
   // (see that comment for why the old length stalled a leader too long).
