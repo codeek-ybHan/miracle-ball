@@ -3,11 +3,11 @@ import { GRAVITY_Y } from './config.js';
 let engine = null;
 let world = null;
 
-export function initPhysics() {
+export function initPhysics(gravityY = GRAVITY_Y) {
   engine = Matter.Engine.create();
   engine.enableSleeping = false;
   world = engine.world;
-  world.gravity.y = GRAVITY_Y;
+  world.gravity.y = gravityY;
   return engine;
 }
 

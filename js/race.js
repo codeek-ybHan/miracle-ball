@@ -39,6 +39,7 @@ import {
   GATE_ZONE_MARGIN,
   COLORS,
   getThemeShape,
+  getThemeGravity,
 } from './config.js';
 
 function shuffle(array) {
@@ -52,7 +53,7 @@ function shuffle(array) {
 
 export class Race {
   constructor(names, themeId = 'dark') {
-    physics.initPhysics();
+    physics.initPhysics(getThemeGravity(themeId));
     camera.configureBaseZoom();
 
     const course = map.createCourse(themeId);
@@ -249,6 +250,7 @@ export class Race {
       this.applyMagnets(m);
       this.applyWindVortices(m);
       this.applyWallPush(m);
+      this.applyFunnelAssist(m);
       this.applyFunnelDamping(m);
     });
     // Live 1st/2nd place, recomputed fresh every tick — applySlowZones needs
@@ -559,6 +561,21 @@ export class Race {
     const nearFunnelWall = this.funnels.some((f) => Math.abs(y - f.y) <= FUNNEL_SPEED_CAP_MARGIN);
     const inGate = this.gates.some((g) => Math.abs(y - g.y) <= GATE_ZONE_MARGIN);
     return nearFunnelWall || inGate;
+  }
+
+  // Gentle sideways push toward the throat for marbles sitting on an
+  // `assist` funnel's planks (see map.js's christmas final funnel) — same
+  // strength as the wall push, so it reads as the slope doing its job, not a
+  // shove. Only above the throat, and fading out right next to it, so it
+  // never pins anyone against the gap's edges.
+  applyFunnelAssist(marble) {
+    const { x, y } = marble.body.position;
+    this.funnels.forEach((f) => {
+      if (!f.assist || y > f.y + 30 || y < f.y - 70) return;
+      const dx = map.centerX(y) - x;
+      if (Math.abs(dx) < 20) return;
+      physics.applyForceToBody(marble.body, { x: Math.sign(dx) * WALL_PUSH_FORCE, y: 0 });
+    });
   }
 
   applyFunnelDamping(marble) {

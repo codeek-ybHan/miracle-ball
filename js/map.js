@@ -988,10 +988,17 @@ function createChristmasCourse() {
 
   // 13. Final funnel — MUST land at exactly 5428*S = 7599.2. Same total gap
   // the outro peg field used to fill (120*S in + its own 90*S span + 80*S
-  // out = 406), now just one open span. Angle steepened to 0.32, same as
-  // dark's final funnel.
+  // out = 406), now just one open span. Gentler than dark's 0.32 (0.25),
+  // with the throat widened from 20 to 34px like this course's first
+  // funnel: a gentler slope alone left square marbles queueing at the 20px
+  // throat for 8s+ (two squares wedge against each other there). Measured
+  // with 30 marbles, worst-case race time went from ~65s to ~53s.
   const finalFunnelY = windmillY + 406; // 7599.2 === 5428 * S
-  funnelPair(finalFunnelY, 0.32, 20, bodies, 0, funnels);
+  funnelPair(finalFunnelY, 0.25, 34, bodies, 0, funnels);
+  // Square marbles barely slide on anything under ~0.4 rad, so on these
+  // gentle planks a lone straggler would crawl for seconds. race.js nudges
+  // marbles sideways toward the throat while they're on an `assist` funnel.
+  funnels[funnels.length - 1].assist = true;
 
   const floorY = COURSE_HEIGHT - 60;
   bodies.push(
