@@ -221,8 +221,8 @@ function pegField(startY, rowSpacing, rowCount, count, bodies) {
 // vortex can already sit tens of px off from where marbles actually are,
 // which is exactly the kind of small-looking mismatch that, against a pad
 // only slightly wider than a marble, turns into most marbles missing it.
-function bouncePad(y, bodies, x = centerX(y)) {
-  const width = 2 * (tubeHalfWidthAt(y) - BOUNCE_PAD_MARGIN);
+function bouncePad(y, bodies, x = centerX(y), margin = BOUNCE_PAD_MARGIN) {
+  const width = 2 * (tubeHalfWidthAt(y) - margin);
   const body = physics.createRectBody(x, y, width, BOUNCE_PAD_THICKNESS, {
     isStatic: true,
     restitution: BOUNCE_PAD_RESTITUTION,
@@ -863,7 +863,13 @@ function createChristmasCourse() {
   const vortexX = centerX(vortexY);
   windVortices.push({ x: vortexX, y: vortexY });
   const bouncePadY = vortexY + 500; // 1539 (raw, matches dark's convention)
-  bouncePad(bouncePadY, bodies, vortexX);
+  // Centred on the tube at its own height, not under the vortex: 500px
+  // down, the winding tube's centre has drifted ~170px right of the
+  // vortex's x, so placing it at vortexX buried it in the left wall. The
+  // tube is narrow here, so it spans almost the whole width (45px margin,
+  // leaving ~33px between each end and the wall face — over two marble
+  // widths) to still catch the pack coming down along the left side.
+  bouncePad(bouncePadY, bodies, centerX(bouncePadY), 45);
   const slowZoneStart = bouncePadY + 220; // 1759 (raw)
   // Length shortened from 210*S to 120*S, matching dark's first slow zone
   // (see that comment for why the old length stalled a leader too long).

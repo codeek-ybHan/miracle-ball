@@ -187,12 +187,15 @@ function drawBouncePad(body) {
   const controlTopY = topY + deflection * 2;
   const controlBottomY = bottomY + deflection * 2;
 
-  ctx.beginPath();
-  ctx.moveTo(leftX, topY);
-  ctx.quadraticCurveTo(x, controlTopY, rightX, topY);
-  ctx.lineTo(rightX, bottomY);
-  ctx.quadraticCurveTo(x, controlBottomY, leftX, bottomY);
-  ctx.closePath();
+  const matPath = () => {
+    ctx.beginPath();
+    ctx.moveTo(leftX, topY);
+    ctx.quadraticCurveTo(x, controlTopY, rightX, topY);
+    ctx.lineTo(rightX, bottomY);
+    ctx.quadraticCurveTo(x, controlBottomY, leftX, bottomY);
+    ctx.closePath();
+  };
+  matPath();
   ctx.fillStyle = lit ? COLORS.bouncePadFlash : COLORS.bouncePad;
   ctx.fill();
   if (isXmas() && !lit) {
@@ -210,6 +213,9 @@ function drawBouncePad(body) {
       ctx.fill();
     }
     ctx.restore();
+    // The stripes replaced the current path — rebuild the mat's outline
+    // before stroking it, or the edge gets drawn around the last stripe.
+    matPath();
   }
   ctx.lineWidth = 2;
   ctx.strokeStyle = COLORS.bouncePadEdge;
