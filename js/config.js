@@ -307,11 +307,9 @@ export const CAMERA_BASE_MAX = 3;
 // particleManager.js all read it as COLORS.xxx at draw/spawn time (never
 // destructured into their own local consts), so Object.assign-ing a new
 // palette into it propagates everywhere live with no per-file changes
-// needed. Every palette keeps a dark-ish background/courseBg on purpose —
-// the setup screen's own CSS chrome (text, borders) is a separate hardcoded
-// dark palette that isn't theme-aware, so a truly light theme would need a
-// parallel CSS system; staying dark-based here means it just stays legible
-// for free.
+// needed. The setup screen's own CSS chrome is dark by default; the one
+// light palette (pastel / 말랑 친구들) ships its own light overrides in
+// style.css under body[data-theme='pastel'].
 const THEMES = {
   dark: {
     background: '#05060f',
@@ -372,39 +370,45 @@ const THEMES = {
     spark: '#ffffff',
     text: '#f4fbff',
   },
+  // 말랑 친구들 (third course): a light, soft pastel look — cream course,
+  // pink walls with brown hand-drawn-style outlines, flower pegs, mochi
+  // bumpers, round blob marbles with blush cheeks. `style: 'soft'` switches
+  // renderer.js to those skins; the setup/rank screens get matching light
+  // CSS via body[data-theme='pastel'] in style.css.
   pastel: {
-    background: '#140d26',
-    courseBg: '#2a2048',
-    wall: '#7d6fa8',
-    wallEdge: '#c9b8ea',
-    peg: '#ffc2e0',
-    spinner: '#ffb6c1',
-    spinnerEdge: '#ffe1e8',
-    windmill: '#b8f0d1',
-    windmillEdge: '#e3fff0',
-    bumper: '#ff9ecf',
-    bumperRing: '#ffd3ea',
-    bumperFlash: '#ffffff',
-    bouncePad: '#fff3a0',
-    bouncePadEdge: '#fffbdc',
+    style: 'soft',
+    background: '#fdf3e7',
+    courseBg: '#fff9f1',
+    wall: '#ffd9e4',
+    wallEdge: '#6b4f3f',
+    peg: '#ffb3c9',
+    spinner: '#bfe0ff',
+    spinnerEdge: '#6b4f3f',
+    windmill: '#c8f0d8',
+    windmillEdge: '#6b4f3f',
+    bumper: '#ffd3df',
+    bumperRing: '#6b4f3f',
+    bumperFlash: '#ffe9ef',
+    bouncePad: '#fff0a8',
+    bouncePadEdge: '#6b4f3f',
     bouncePadFlash: '#ffffff',
-    magnet: '#c9b8ff',
-    magnetCore: '#ece3ff',
-    magnetRepel: '#ff8a8a',
-    slowZone: 'rgba(255, 194, 224, 0.12)',
-    windVortex: '#9adcf0',
+    magnet: '#ff9fb8',
+    magnetCore: '#fff0f4',
+    magnetRepel: '#ff6f8e',
+    slowZone: 'rgba(170, 205, 245, 0.16)',
+    windVortex: '#7fa8d8',
     windVortexCore: '#ffffff',
     windVortexBurst: '#ffffff',
-    goalLine: '#a0e8c0',
-    spark: '#ffd97d',
-    text: '#f4f6ff',
+    goalLine: '#6b4f3f',
+    spark: '#ffcf6e',
+    text: '#5a4636',
   },
 };
 
 export const THEME_LIST = [
   { id: 'dark', label: '다크 스페이스' },
   { id: 'christmas', label: '크리스마스' },
-  { id: 'pastel', label: '파스텔 캔디' },
+  { id: 'pastel', label: '말랑 친구들' },
 ];
 
 export const COLORS = { ...THEMES.dark };
@@ -424,7 +428,7 @@ export function applyTheme(themeId) {
 export const THEME_SHAPES = {
   dark: 'circle',
   christmas: 'square', // drawn as little gift boxes
-  pastel: 'hexagon',
+  pastel: 'circle', // round blob marbles
 };
 
 export function getThemeShape(themeId) {

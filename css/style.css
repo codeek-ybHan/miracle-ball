@@ -161,7 +161,9 @@ body {
 }
 
 .theme-btn[data-theme='pastel'] .theme-swatch {
-  background: #ffb6c1;
+  background: radial-gradient(circle at 35% 40%, #6b4f3f 0 1.2px, transparent 1.6px),
+    radial-gradient(circle at 65% 40%, #6b4f3f 0 1.2px, transparent 1.6px), #fff3e6;
+  box-shadow: 0 0 0 1.5px #ffb3c9;
 }
 
 
@@ -446,4 +448,74 @@ body[data-theme='christmas'] #final-overlay {
 body[data-theme='christmas'] #restart-btn {
   background: #c41e3a;
   color: #fff4dc;
+}
+
+/* 말랑 친구들 (pastel) chrome — light cream panels with brown text to match
+   the light course. The setup screen stays as is; only the race UI changes. */
+body[data-theme='pastel'] #title {
+  font-family: 'Gaegu', 'Baloo 2', sans-serif;
+  color: #fff3e6;
+  text-shadow: 2px 2px 0 #ff9fb8, 4px 4px 0 rgba(107, 79, 63, 0.6);
+}
+
+body[data-theme='pastel'] #title::after {
+  content: ' 🍡';
+}
+
+body[data-theme='pastel'] canvas#game-canvas {
+  background: #fdf3e7;
+}
+
+body[data-theme='pastel'] #rank-panel {
+  background: rgba(255, 249, 241, 0.85);
+  border: 2px solid #6b4f3f;
+  color: #5a4636;
+}
+
+body[data-theme='pastel'] #rank-panel h3 {
+  color: #d9607e;
+}
+
+body[data-theme='pastel'] #final-overlay {
+  background: rgba(255, 249, 241, 0.97);
+  border: 3px solid #6b4f3f;
+  box-shadow: 0 10px 0 rgba(107, 79, 63, 0.25), 0 0 40px rgba(255, 159, 184, 0.35);
+  color: #5a4636;
+}
+
+body[data-theme='pastel'] #final-overlay h2 {
+  font-family: 'Gaegu', 'Baloo 2', sans-serif;
+  font-size: 26px;
+  color: #d9607e;
+  text-shadow: none;
+}
+
+body[data-theme='pastel'] #final-overlay #final-rank-list li {
+  background: rgba(107, 79, 63, 0.05);
+}
+
+body[data-theme='pastel'] #final-overlay #final-rank-list li:nth-child(1) {
+  background: rgba(255, 211, 110, 0.35);
+  box-shadow: inset 0 0 0 1.5px rgba(200, 140, 30, 0.6);
+}
+
+body[data-theme='pastel'] #final-overlay #final-rank-list li:nth-child(2) {
+  background: rgba(190, 200, 215, 0.35);
+  box-shadow: inset 0 0 0 1.5px rgba(130, 140, 160, 0.6);
+}
+
+body[data-theme='pastel'] .rank-dot {
+  box-shadow: 0 0 0 1.5px #6b4f3f;
+}
+
+body[data-theme='pastel'] #restart-btn {
+  background: #ff9fb8;
+  color: #fff;
+  border: 2px solid #6b4f3f;
+}
+
+body[data-theme='pastel'] #rank-list li .rank-num,
+body[data-theme='pastel'] #final-rank-list li:nth-child(n + 4) .rank-num {
+  background: #ffd9e4;
+  color: #6b4f3f;
 }
