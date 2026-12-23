@@ -6,6 +6,44 @@ import { COURSE_WIDTH, COURSE_HEIGHT, WALL_THICKNESS } from './config.js';
 import { centerX, tubeHalfWidthAt } from './map.js';
 
 export const OUTLINE = '#6b4f3f';
+
+// Marble pictures and the screen backdrop for this theme, from image files
+// the project owner supplied (assets/friends/). Anything not loaded yet just
+// falls back to the drawn blob face / plain colour.
+function loadImage(src) {
+  if (typeof Image === 'undefined') return null; // headless sims
+  const img = new Image();
+  img.src = src;
+  return img;
+}
+const ready = (img) => img && img.complete && img.naturalWidth > 0;
+const SPRITES = [1, 2, 3, 4, 5].map((i) => loadImage(`assets/friends/friend${i}.png`));
+const MEADOW = loadImage('assets/friends/meadow.jpg');
+
+let nextSprite = 0;
+// Draws the marble's picture (upright, a bit bigger than the physics circle
+// so the round head fills it). Returns false when no picture is ready.
+export function drawMarbleSprite(ctx, m, pos, radius) {
+  if (m.spriteIndex === undefined) m.spriteIndex = nextSprite++ % SPRITES.length;
+  const img = SPRITES[m.spriteIndex];
+  if (!ready(img)) return false;
+  const size = radius * 3.4;
+  const scale = size / Math.max(img.naturalWidth, img.naturalHeight);
+  const w = img.naturalWidth * scale;
+  const h = img.naturalHeight * scale;
+  ctx.drawImage(img, pos.x - w / 2, pos.y - h / 2, w, h);
+  return true;
+}
+
+// Fills the screen with the meadow picture (cover-fit). False if not ready.
+export function drawMeadow(ctx, width, height) {
+  if (!ready(MEADOW)) return false;
+  const scale = Math.max(width / MEADOW.naturalWidth, height / MEADOW.naturalHeight);
+  const w = MEADOW.naturalWidth * scale;
+  const h = MEADOW.naturalHeight * scale;
+  ctx.drawImage(MEADOW, (width - w) / 2, (height - h) / 2, w, h);
+  return true;
+}
 const BLUSH = 'rgba(255, 120, 150, 0.55)';
 
 function hash(n) {

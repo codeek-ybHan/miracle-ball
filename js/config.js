@@ -370,17 +370,18 @@ const THEMES = {
     spark: '#ffffff',
     text: '#f4fbff',
   },
-  // 말랑 친구들 (third course): a light, soft pastel look — cream course,
-  // pink walls with brown hand-drawn-style outlines, flower pegs, mochi
-  // bumpers, round blob marbles with blush cheeks. `style: 'soft'` switches
+  // 말랑 친구들 (third course): a light, soft pastel look — meadow picture
+  // behind a pale course, white walls with dark hand-drawn-style outlines,
+  // flower pegs, mochi bumpers, and marbles drawn with the owner's character
+  // pictures (assets/friends/). `style: 'soft'` switches
   // renderer.js to those skins; the setup/rank screens get matching light
   // CSS via body[data-theme='pastel'] in style.css.
   pastel: {
     style: 'soft',
-    background: '#fdf3e7',
-    courseBg: '#fff9f1',
-    wall: '#ffd9e4',
-    wallEdge: '#6b4f3f',
+    background: '#cfe8b4',
+    courseBg: 'rgba(255, 252, 240, 0.55)',
+    wall: '#ffffff',
+    wallEdge: '#3d3230',
     peg: '#ffb3c9',
     spinner: '#bfe0ff',
     spinnerEdge: '#6b4f3f',

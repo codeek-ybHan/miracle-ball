@@ -45,6 +45,7 @@ function pathVertices(body) {
 function clear() {
   ctx.fillStyle = COLORS.background;
   ctx.fillRect(0, 0, viewport.getWidth(), viewport.getHeight());
+  if (isSoft()) soft.drawMeadow(ctx, viewport.getWidth(), viewport.getHeight());
 }
 
 function drawCourseBackground() {
@@ -560,25 +561,30 @@ function drawMarbles(marbles, dynamicZoom, slowedSet) {
 
     ctx.globalAlpha = m.finished ? 0.4 : 1;
 
-    if (m.body.circleRadius) {
-      ctx.beginPath();
-      ctx.arc(pos.x, pos.y, radius, 0, Math.PI * 2);
-    } else {
-      // Non-circle marble (square/hexagon) — same pathVertices helper
-      // drawWall already uses for rotated polygons. body.vertices are
-      // always absolute world-space, already rotated/translated by Matter
-      // every step, so no extra ctx.rotate needed.
-      ctx.save();
-      ctx.translate(pos.x - m.body.position.x, pos.y - m.body.position.y);
-      pathVertices(m.body);
-      ctx.restore();
+    // Soft theme: the marble is a picture (see softDecor.js); falls back to
+    // the drawn shape below until the pictures have loaded.
+    const pictured = isSoft() && soft.drawMarbleSprite(ctx, m, pos, radius);
+    if (!pictured) {
+      if (m.body.circleRadius) {
+        ctx.beginPath();
+        ctx.arc(pos.x, pos.y, radius, 0, Math.PI * 2);
+      } else {
+        // Non-circle marble (square/hexagon) — same pathVertices helper
+        // drawWall already uses for rotated polygons. body.vertices are
+        // always absolute world-space, already rotated/translated by Matter
+        // every step, so no extra ctx.rotate needed.
+        ctx.save();
+        ctx.translate(pos.x - m.body.position.x, pos.y - m.body.position.y);
+        pathVertices(m.body);
+        ctx.restore();
+      }
+      ctx.fillStyle = isSoft() ? `hsl(${m.hue}, 85%, 86%)` : m.color;
+      ctx.fill();
+      ctx.lineWidth = isSoft() ? 1.8 : 1.5;
+      ctx.strokeStyle = isSoft() ? soft.OUTLINE : `hsl(${m.hue}, 70%, 30%)`;
+      ctx.stroke();
+      if (isSoft()) soft.drawFace(ctx, pos.x, pos.y, radius, m.finished ? 'happy' : 'calm');
     }
-    ctx.fillStyle = isSoft() ? `hsl(${m.hue}, 85%, 86%)` : m.color;
-    ctx.fill();
-    ctx.lineWidth = isSoft() ? 1.8 : 1.5;
-    ctx.strokeStyle = isSoft() ? soft.OUTLINE : `hsl(${m.hue}, 70%, 30%)`;
-    ctx.stroke();
-    if (isSoft()) soft.drawFace(ctx, pos.x, pos.y, radius, m.finished ? 'happy' : 'calm');
     if (isXmas() && !m.body.circleRadius) drawGiftRibbon(pos, m.body.angle, radius);
 
     // Marks exactly which marble(s) the slow zone is touching right now

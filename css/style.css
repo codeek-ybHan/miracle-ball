@@ -463,7 +463,7 @@ body[data-theme='pastel'] #title::after {
 }
 
 body[data-theme='pastel'] canvas#game-canvas {
-  background: #fdf3e7;
+  background: #cfe8b4;
 }
 
 body[data-theme='pastel'] #rank-panel {
