@@ -3,7 +3,6 @@ import * as camera from './camera.js';
 import * as viewport from './viewport.js';
 import { centerX, tubeHalfWidthAt } from './map.js';
 import * as xmas from './christmasDecor.js';
-import * as soft from './softDecor.js';
 import {
   COURSE_WIDTH,
   COURSE_HEIGHT,
@@ -21,12 +20,8 @@ import {
 } from './config.js';
 
 let ctx = null;
-let currentView = { top: 0, bottom: COURSE_HEIGHT }; // visible world y-range, set each frame
 
 const isXmas = () => COLORS.style === 'christmas';
-const isSoft = () => COLORS.style === 'soft';
-// Dark outline behind canvas text on dark themes, white on the light one.
-const textHalo = () => (isSoft() ? '#ffffff' : '#05060f');
 
 export function initRenderer(canvas) {
   ctx = canvas.getContext('2d');
@@ -45,7 +40,6 @@ function pathVertices(body) {
 function clear() {
   ctx.fillStyle = COLORS.background;
   ctx.fillRect(0, 0, viewport.getWidth(), viewport.getHeight());
-  if (isSoft()) soft.drawMeadow(ctx, viewport.getWidth(), viewport.getHeight());
 }
 
 function drawCourseBackground() {
@@ -73,7 +67,6 @@ function drawPeg(body) {
   }
 
   if (isXmas()) return drawOrnament(x, y, r, xmas.ornamentColor(x, y), elapsed < PEG_BOUNCE_MS);
-  if (isSoft()) return soft.drawFlower(ctx, x, y, r * 1.25, soft.petalColor(x, y), elapsed < PEG_BOUNCE_MS);
 
   ctx.beginPath();
   ctx.arc(x, y, r, 0, Math.PI * 2);
@@ -126,7 +119,6 @@ function drawBumper(body) {
   const lit = body.plugin && performance.now() < body.plugin.flashUntil;
 
   if (isXmas()) return drawOrnament(x, y, r, lit ? '#ff5a70' : COLORS.bumper, lit, true);
-  if (isSoft()) return soft.drawMochi(ctx, x, y, r, lit ? COLORS.bumperFlash : COLORS.bumper, lit);
 
   ctx.beginPath();
   ctx.arc(x, y, r, 0, Math.PI * 2);
@@ -243,8 +235,8 @@ function drawBouncePad(body) {
 // Christmas walls: outline every wall first, then fill them all on top, so
 // the overlapping tube segments merge into one smooth band with a single
 // continuous snowy edge instead of showing a white seam at every joint.
-function drawMergedWalls(walls) {
-  ctx.lineWidth = isSoft() ? 4 : 5;
+function drawXmasWalls(walls) {
+  ctx.lineWidth = 5;
   ctx.lineJoin = 'round';
   ctx.strokeStyle = COLORS.wallEdge;
   walls.forEach((body) => {
@@ -262,17 +254,13 @@ function drawMergedWalls(walls) {
 const SPECIAL_LABELS = new Set(['spinner', 'windmillGate', 'bumper', 'peg', 'bouncePad', 'chimney', 'sledRamp']);
 
 function drawBodies(bodies) {
-  const merged = isXmas() || isSoft();
-  if (isSoft()) {
-    soft.drawTubeWalls(ctx, currentView, COLORS.wall, COLORS.wallEdge);
-    drawMergedWalls(bodies.filter((b) => !SPECIAL_LABELS.has(b.label) && !b.tubeWall));
-  } else if (merged) drawMergedWalls(bodies.filter((b) => !SPECIAL_LABELS.has(b.label)));
+  if (isXmas()) drawXmasWalls(bodies.filter((b) => !SPECIAL_LABELS.has(b.label)));
   bodies.forEach((body) => {
     if (body.label === 'spinner' || body.label === 'windmillGate') return;
     if (body.label === 'bumper') return drawBumper(body);
     if (body.label === 'peg') return drawPeg(body);
     if (body.label === 'bouncePad') return drawBouncePad(body);
-    if (!merged) drawWall(body);
+    if (!isXmas()) drawWall(body);
   });
 }
 
@@ -301,22 +289,6 @@ function drawMagnets(magnets, repelling) {
       ctx.lineWidth = 1.5;
       ctx.strokeStyle = COLORS.magnetCore;
       ctx.stroke();
-      return;
-    }
-    if (isSoft()) {
-      // A pink heart that beats, and wobbles while pushing marbles away.
-      const beat = 1 + 0.12 * Math.sin(pulse * Math.PI * 2);
-      const wobble = repelling ? Math.sin(performance.now() / 50) * 0.25 : 0;
-      ctx.save();
-      ctx.translate(magnet.x, magnet.y);
-      ctx.rotate(wobble);
-      soft.drawHeart(ctx, 0, 4, 20 * beat);
-      ctx.fillStyle = repelling ? COLORS.magnetRepel : COLORS.magnet;
-      ctx.fill();
-      ctx.lineWidth = 2.5;
-      ctx.strokeStyle = soft.OUTLINE;
-      ctx.stroke();
-      ctx.restore();
       return;
     }
 
@@ -365,14 +337,6 @@ function drawWindVortices(vortices, bursting) {
       ctx.strokeStyle = COLORS.windVortexCore;
       ctx.lineWidth = 2.5;
       xmas.drawSnowflake(ctx, vortex.x, vortex.y, 14, rotation);
-      return;
-    }
-    if (isSoft()) {
-      ctx.save();
-      ctx.translate(vortex.x, vortex.y);
-      ctx.rotate(rotation);
-      soft.drawFlower(ctx, 0, 0, 13, '#cfe8ff', bursting);
-      ctx.restore();
       return;
     }
 
@@ -468,7 +432,7 @@ function drawSlowZones(slowZones, dynamicZoom) {
     // A zone burns out after the first 2 marbles cross it (see race.js's
     // applySlowZones) — drawn as a faint dead patch instead of the normal
     // tint so it's obvious at a glance it no longer does anything.
-    ctx.fillStyle = zone.disabled ? (isSoft() ? 'rgba(107, 79, 63, 0.04)' : 'rgba(255, 255, 255, 0.04)') : COLORS.slowZone;
+    ctx.fillStyle = zone.disabled ? 'rgba(255, 255, 255, 0.04)' : COLORS.slowZone;
     ctx.fillRect(0, zone.yStart, COURSE_WIDTH, zone.yEnd - zone.yStart);
 
     // Labeled so it doesn't read as just a tinted stretch of tube — every
@@ -483,9 +447,9 @@ function drawSlowZones(slowZones, dynamicZoom) {
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.lineWidth = 3;
-    ctx.strokeStyle = textHalo();
-    ctx.fillStyle = zone.disabled ? (isSoft() ? 'rgba(107, 79, 63, 0.35)' : 'rgba(255, 255, 255, 0.35)') : COLORS.windVortex;
-    const zoneName = isXmas() ? '눈보라 구간' : isSoft() ? '느릿느릿 구간' : '슬로우 구간';
+    ctx.strokeStyle = '#05060f';
+    ctx.fillStyle = zone.disabled ? 'rgba(255, 255, 255, 0.35)' : COLORS.windVortex;
+    const zoneName = isXmas() ? '눈보라 구간' : '슬로우 구간';
     const label = zone.disabled ? `${zoneName} (무력화)` : zoneName;
     ctx.strokeText(label, 0, 0);
     ctx.fillText(label, 0, 0);
@@ -506,21 +470,6 @@ function drawGoalLine() {
     ctx.stroke();
     ctx.strokeStyle = '#e8344a';
     ctx.setLineDash([12, 12]);
-    ctx.stroke();
-    ctx.setLineDash([]);
-    return;
-  }
-  if (isSoft()) {
-    // Picnic-blanket finish line: pink base with brown dashes.
-    ctx.lineWidth = 7;
-    ctx.strokeStyle = '#ffc2d4';
-    ctx.beginPath();
-    ctx.moveTo(cx - halfWidth, GOAL_Y);
-    ctx.lineTo(cx + halfWidth, GOAL_Y);
-    ctx.stroke();
-    ctx.lineWidth = 3;
-    ctx.strokeStyle = soft.OUTLINE;
-    ctx.setLineDash([10, 10]);
     ctx.stroke();
     ctx.setLineDash([]);
     return;
@@ -561,30 +510,24 @@ function drawMarbles(marbles, dynamicZoom, slowedSet) {
 
     ctx.globalAlpha = m.finished ? 0.4 : 1;
 
-    // Soft theme: the marble is a picture (see softDecor.js); falls back to
-    // the drawn shape below until the pictures have loaded.
-    const pictured = isSoft() && soft.drawMarbleSprite(ctx, m, pos, radius);
-    if (!pictured) {
-      if (m.body.circleRadius) {
-        ctx.beginPath();
-        ctx.arc(pos.x, pos.y, radius, 0, Math.PI * 2);
-      } else {
-        // Non-circle marble (square/hexagon) — same pathVertices helper
-        // drawWall already uses for rotated polygons. body.vertices are
-        // always absolute world-space, already rotated/translated by Matter
-        // every step, so no extra ctx.rotate needed.
-        ctx.save();
-        ctx.translate(pos.x - m.body.position.x, pos.y - m.body.position.y);
-        pathVertices(m.body);
-        ctx.restore();
-      }
-      ctx.fillStyle = isSoft() ? `hsl(${m.hue}, 85%, 86%)` : m.color;
-      ctx.fill();
-      ctx.lineWidth = isSoft() ? 1.8 : 1.5;
-      ctx.strokeStyle = isSoft() ? soft.OUTLINE : `hsl(${m.hue}, 70%, 30%)`;
-      ctx.stroke();
-      if (isSoft()) soft.drawFace(ctx, pos.x, pos.y, radius, m.finished ? 'happy' : 'calm');
+    if (m.body.circleRadius) {
+      ctx.beginPath();
+      ctx.arc(pos.x, pos.y, radius, 0, Math.PI * 2);
+    } else {
+      // Non-circle marble (square/hexagon) — same pathVertices helper
+      // drawWall already uses for rotated polygons. body.vertices are
+      // always absolute world-space, already rotated/translated by Matter
+      // every step, so no extra ctx.rotate needed.
+      ctx.save();
+      ctx.translate(pos.x - m.body.position.x, pos.y - m.body.position.y);
+      pathVertices(m.body);
+      ctx.restore();
     }
+    ctx.fillStyle = m.color;
+    ctx.fill();
+    ctx.lineWidth = 1.5;
+    ctx.strokeStyle = `hsl(${m.hue}, 70%, 30%)`;
+    ctx.stroke();
     if (isXmas() && !m.body.circleRadius) drawGiftRibbon(pos, m.body.angle, radius);
 
     // Marks exactly which marble(s) the slow zone is touching right now
@@ -609,8 +552,8 @@ function drawMarbles(marbles, dynamicZoom, slowedSet) {
     ctx.font = '700 13px "Baloo 2", sans-serif';
     ctx.textAlign = 'center';
     ctx.lineWidth = 4;
-    ctx.strokeStyle = textHalo();
-    ctx.fillStyle = isSoft() ? `hsl(${m.hue}, 55%, 38%)` : m.color;
+    ctx.strokeStyle = '#05060f';
+    ctx.fillStyle = m.color;
     ctx.strokeText(m.name, 0, 0);
     ctx.fillText(m.name, 0, 0);
     ctx.restore();
@@ -628,10 +571,7 @@ export function render(race) {
   drawCourseBackground();
   const xmasOn = isXmas();
   const view = xmasOn ? visibleWorldRange(cam) : null;
-  const softOn = isSoft();
-  currentView = visibleWorldRange(cam);
   if (xmasOn) xmas.drawBackdrop(ctx, view);
-  if (softOn) soft.drawBackdrop(ctx, currentView);
   drawSlowZones(race.slowZones, cam.dynamicZoom);
   drawMagnets(race.magnets, race.isMagnetRepelling());
   drawWindVortices(race.windVortices, race.isWindVortexBursting());
@@ -649,7 +589,6 @@ export function render(race) {
   ctx.restore();
 
   if (xmasOn) xmas.drawSnowfall(ctx, viewport.getWidth(), viewport.getHeight());
-  if (softOn) soft.drawPetals(ctx, viewport.getWidth(), viewport.getHeight());
 }
 
 function visibleWorldRange(cam) {

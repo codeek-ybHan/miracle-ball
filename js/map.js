@@ -76,13 +76,13 @@ function tubeChain(side, bodies, yStart = 0) {
     const dy = b.y - a.y;
     const length = Math.hypot(dx, dy) + overlap;
     const angle = Math.atan2(dy, dx);
-    const segment = physics.createRectBody((a.x + b.x) / 2, (a.y + b.y) / 2, length, WALL_THICKNESS, {
-      isStatic: true,
-      label: 'wall',
-      angle,
-    });
-    segment.tubeWall = true; // drawn as one smooth band by the soft theme
-    bodies.push(segment);
+    bodies.push(
+      physics.createRectBody((a.x + b.x) / 2, (a.y + b.y) / 2, length, WALL_THICKNESS, {
+        isStatic: true,
+        label: 'wall',
+        angle,
+      })
+    );
   }
 }
 
@@ -1076,7 +1076,7 @@ function createPastelCourse() {
   // still enough of a pull that marbles don't just crawl to center (see
   // dark's bottleneck funnel comment for why the old 0.15 was too shallow).
   const funnelYUnscaled = 535 + 120; // 655
-  funnelPair(funnelYUnscaled * S, 0.28, 34, bodies, 0, funnels);
+  funnelPair(funnelYUnscaled * S, 0.28, 24, bodies, 0, funnels);
 
   // 3. Bumper arena 1 — reuses funnel->bumperArena(200), internal(120)
   const bumperA1 = (funnelYUnscaled + 200) * S; // 1197
@@ -1160,11 +1160,7 @@ function createPastelCourse() {
   // pastel's softer pacing. Angle steepened to 0.28, matching the intro
   // funnel above.
   const finalFunnelY = bumperD2 + 1629.2; // 7599.2 === 5428 * S
-  // Round blob marbles (this theme's shape) can lock into an arch across a
-  // 20px throat, so it's a little wider, with the same gentle push toward
-  // the exit the christmas course's final funnel uses.
-  funnelPair(finalFunnelY, 0.28, 28, bodies, 0, funnels);
-  funnels[funnels.length - 1].assist = true;
+  funnelPair(finalFunnelY, 0.28, 20, bodies, 0, funnels);
 
   const floorY = COURSE_HEIGHT - 60;
   bodies.push(

@@ -104,7 +104,7 @@ export function setSelectedTheme(themeId) {
   });
   document.body.dataset.theme = themeId;
   const finalTitle = finalOverlay.querySelector('h2');
-  finalTitle.textContent = themeId === 'christmas' ? '🎁 최종 순위' : themeId === 'pastel' ? '🌸 최종 순위' : '🏁 최종 순위';
+  finalTitle.textContent = themeId === 'christmas' ? '🎁 최종 순위' : '🏁 최종 순위';
 }
 
 export function bindStartButton(handler) {
